@@ -519,14 +519,14 @@ async function chercher(pp: PortesPilote, c: NonNullable<Plan["chercher"]>) {
  * relance ou premier message → chercher). Rend le plan joué, pour que
  * l'appelant puisse dire ce qui a tourné et ce qui attend.
  */
-export async function passagePilote(pp: PortesPilote, capacites: { boite: boolean }): Promise<Plan> {
+export async function passagePilote(pp: PortesPilote, capacites: { boite: boolean; envoiValide?: boolean }): Promise<Plan> {
   const reglages = pp.reglages();
   const cle = pp.cleDropcontact();
   const plan = planifier(
     pp.prospects(),
     reglages,
     pp.etat(),
-    { boite: capacites.boite, cleDropcontact: Boolean(cle), lectureSite: Boolean(pp.lirePagesSite) },
+    { boite: capacites.boite, cleDropcontact: Boolean(cle), lectureSite: Boolean(pp.lirePagesSite), envoiValide: capacites.envoiValide },
     pp.maintenant()
   );
   if (!reglages.actif) return plan;

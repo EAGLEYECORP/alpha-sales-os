@@ -23,6 +23,7 @@ import {
   type ReglagesAutopilote, type TypeJournal,
 } from "@/lib/autopilote-inscrit";
 import { aEnrichir } from "@/lib/enrichissement";
+import { AccordEmailPilote } from "@/components/autopilote/validation-client-panel";
 import { TAG_A_TRAITER, closingPret } from "@/lib/reponses-inscrit";
 
 /**
@@ -215,6 +216,8 @@ export default function AutopilotePage() {
           </button>
         </section>
       )}
+
+      {!maitre && <AccordEmailPilote reglages={reglages} regler={regler} />}
 
       <section className="card space-y-3 p-5">
         <h2 className="font-display text-base font-bold text-paper">Ce qu&apos;il lui faut</h2>

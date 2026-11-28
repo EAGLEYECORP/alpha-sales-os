@@ -30,6 +30,7 @@ import { LiveAssist } from "@/components/voice/live-assist";
 import { PageHeader } from "@/components/ui/page-header";
 import { useMaitreProuve } from "@/lib/use-droits";
 import { scriptAServir } from "@/lib/script-operateur";
+import { AccordScriptAppel } from "@/components/autopilote/validation-client-panel";
 import { verticalById } from "@/lib/playbook";
 
 /**
@@ -287,6 +288,8 @@ export default function AppelsPage() {
       )}
 
       {/* Le script — celui de TON offre, ou le nôtre pour le compte maître */}
+      {script && !maitre && <AccordScriptAppel script={script} />}
+
       {script && (
         <section className="card overflow-hidden">
           <button

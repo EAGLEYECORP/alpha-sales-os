@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bell, CalendarCheck, Eye, MessageSquareReply, MousePointerClick, Send, ShieldAlert, Sparkles, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
+import { CompteRenduPanel } from "@/components/notifications/compte-rendu-panel";
 import { useNotifications } from "@/components/notifications/use-notifications";
 import { bilanDuJour, type GenreNotif } from "@/lib/notifications";
 
@@ -89,6 +90,8 @@ export default function NotificationsPage() {
           })}
         </ul>
       )}
+
+      <CompteRenduPanel />
     </div>
   );
 }

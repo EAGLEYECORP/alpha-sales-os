@@ -12,6 +12,7 @@ import { lireReponseAgenda, type EtatAgenda } from "@/lib/agenda-occupe";
 import { projeterImport, readStorageHealth } from "@/lib/storage-health";
 import type { SuiteConversation } from "@/lib/relance-mail";
 import type { MailSortant } from "@/lib/reponses-inscrit";
+import { envoiAutorise, gabaritEmail } from "@/lib/validation-client";
 import { corpsEnvoiPilote, envoiDepuisReponse, passagePilote, type PortesPilote, type RecuDeLecture } from "@/lib/pilote-executeur";
 import {
   CYCLE_MS, ETAT_AUTOPILOTE_VIDE, REGLAGES_AUTOPILOTE_DEFAUT,
@@ -149,6 +150,8 @@ export function MoteurAutopilote() {
   const enCours = useRef(false);
   const inscritRef = useRef(inscrit);
   inscritRef.current = inscrit;
+  const maitreRef = useRef(maitre);
+  maitreRef.current = maitre;
 
   // La boîte branchée, PROUVÉE par le serveur — jamais supposée.
   useEffect(() => {
@@ -174,7 +177,13 @@ export function MoteurAutopilote() {
       enCours.current = true;
       try {
         if (!etatCourant().reglages.actif) return;
-        await passagePilote(portesNavigateur(() => inscritRef.current), { boite });
+        // ⚠ Un INSCRIT n'écrit qu'avec l'accord de son client sur le texte EXACT
+        // en vigueur (`lib/validation-client.ts`) ; le maître, sur sa décision.
+        const portes = portesNavigateur(() => inscritRef.current);
+        const envoiValide = maitreRef.current
+          ? undefined
+          : envoiAutorise(etatCourant().reglages.accordsClient, gabaritEmail(portes.expediteur(), inscritRef.current).texte);
+        await passagePilote(portes, { boite, envoiValide });
       } catch (e) {
         noter({ type: "erreur", texte: `Passage interrompu : ${e instanceof Error ? e.message.slice(0, 160) : "erreur"}` });
       } finally {

@@ -15,6 +15,7 @@ import { lireZone } from "./trouver-clients";
 import { codeNafValide } from "./naf";
 import { emailBody, emailSubject } from "./mail-compose";
 import { DIVULGATION_ECRITE } from "./signature-ia";
+import type { AccordsClient } from "./validation-client";
 import type { ExpediteurInscrit } from "./approche-ecrite";
 import { TAG_A_TRAITER } from "./reponses-inscrit";
 
@@ -77,6 +78,11 @@ export interface ReglagesAutopilote {
   imapHost?: string;
   canalRdv: MeetingChannel;
   dureeRdvMin: number;
+  /**
+   * Ce que le CLIENT a validé (modèle d'email, script d'appel), sur le texte
+   * exact — `lib/validation-client.ts`. Absent sur le maître : notre marque.
+   */
+  accordsClient?: AccordsClient;
 }
 
 export const REGLAGES_AUTOPILOTE_DEFAUT: ReglagesAutopilote = {
@@ -341,6 +347,12 @@ export interface Capacites {
    * inscrit nous apprendrait SA cible — la règle du registre et du BODACC.
    */
   lectureSite?: boolean;
+  /**
+   * ⚠ Le client a-t-il validé le modèle d'email EN VIGUEUR (`envoiAutorise`) ?
+   * `false` ⇒ rien n'est écrit ni relancé. Absent ⇒ pas de validation requise
+   * (le compte maître : notre marque, notre décision).
+   */
+  envoiValide?: boolean;
 }
 
 export interface Plan {
@@ -429,7 +441,9 @@ export function planifier(
   const suspendu = envoisSuspendus(etat, maintenant);
   const envoyes = envoisAlpha24h(prospects, maintenant);
   const prets = aContacter(prospects, maintenant).filter((p) => dansLaCible(p, reglages));
-  if (capacites.boite) {
+  if (capacites.boite && capacites.envoiValide === false) {
+    attentes.push("Le client n'a pas validé le modèle d'email en vigueur : ALPHA lit les réponses, mais n'écrit à personne. Fais-le valider dans « Pilote automatique ».");
+  } else if (capacites.boite) {
     if (!fenetre.open) attentes.push(`Hors des heures utiles (${fenetre.label}) : ALPHA lit, il n'écrit pas.`);
     else if (suspendu) attentes.push(`Le serveur d'envoi a demandé d'attendre : reprise à ${heureParis(suspendu)}.`);
     else if (envoyes >= reglages.envoisParJour) attentes.push(`Plafond du jour atteint (${reglages.envoisParJour} envois en 24 h).`);

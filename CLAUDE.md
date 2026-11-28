@@ -448,6 +448,25 @@ rendez-vous + invitation `.ics` → relance seulement avec une raison neuve.
     profil, `null` comme avant. Ses textes restent ceux d'un inscrit (divulgation
     comprise) : vendre Alpha, c'est être son premier utilisateur.
 
+## ⚠⚠ LE SERVICE « ON FAIT VOTRE PROSPECTION » — UN COMPTE ALPHA PAR CLIENT, 30 % (28/11/2026)
+Décision de Zakaria. Le parcours : le client donne son site (`/bienvenue`) → on trouve sa
+cible (registre, permis) → on règle SON ALPHA → **il valide le modèle d'email** → on envoie
+depuis SA boîte → **il valide le script d'appel** → on appelle → il reçoit le compte rendu.
+Prix : **30 % de commission** sur le chiffre d'affaires généré (`REV_SHARE`), que le client peut
+répercuter dans ses prix comme des frais — c'est SON choix commercial, pas une promesse à écrire.
+- **Un compte par client** : ses fiches, sa boîte, son domaine — jamais notre compte maître.
+  ⚠ Son pilote tourne dans le NAVIGATEUR (décision du 21/10) : on garde son compte ouvert pendant
+  les heures utiles. App fermée = installation « chez vous ».
+- **L'accord du client porte sur le TEXTE EXACT** (`lib/validation-client.ts`, empreinte comme
+  `lib/validation-partenaire.ts`) : changer son profil change le message, l'accord tombe. Sans
+  accord valide, `planifier` n'écrit ni ne relance (`Capacites.envoiValide`), et le dit. Le maître
+  n'est pas concerné. Un accord porte un NOM de personne et un canal — c'est nous qui tenons son
+  compte : « validé » sans nom serait une case qu'on coche soi-même.
+- **Le compte rendu** (`lib/compte-rendu-client.ts`, sur `/notifications`) compte ce qui est
+  CONSIGNÉ, dit d'abord ce qui attend le client, sans montant ni pourcentage. Il se copie ou
+  s'ouvre dans la messagerie : le faire partir par `/api/send` le ferait passer pour de la
+  prospection. `tests/validation-client.test.ts` (une mutation de la porte mord).
+
 ## LE SIGNAL DE TOUTE ENTREPRISE : LES ANNONCES LÉGALES (22/10/2026)
 `lib/signaux-publics.ts` · `lib/siren.ts` · `components/prospects/signaux-publics-panel.tsx` ·
 `components/appels/annonces-de-la-file.tsx` · `tests/signaux-publics.test.ts`.
