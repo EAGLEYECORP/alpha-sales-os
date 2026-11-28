@@ -32,7 +32,7 @@ test("⚠⚠ sans accord du client, le pilote n'écrit à personne ; avec, il é
   const bloque = planifier(p, R, ETAT_AUTOPILOTE_VIDE, { boite: true, cleDropcontact: false, envoiValide: false }, MARDI_10H);
   assert.equal(bloque.ecrire, null);
   assert.equal(bloque.relancer, null);
-  assert.ok(bloque.attentes.some((a) => /pas validé le modèle d'email/.test(a)));
+  assert.ok(bloque.attentes.some((a) => /premier email n'est pas validé/.test(a)));
   const ok = planifier(p, R, ETAT_AUTOPILOTE_VIDE, { boite: true, cleDropcontact: false, envoiValide: true }, MARDI_10H);
   assert.equal(ok.ecrire, "p1");
   // Le maître (aucune validation requise) écrit comme avant.

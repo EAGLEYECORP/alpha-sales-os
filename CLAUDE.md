@@ -1870,6 +1870,13 @@ palette et de taper.
   > AUCUNE entrée — et une barre vide ne ressemble pas à un droit manquant,
   > elle ressemble à une panne.
 
+> ⚠⚠ **L'AGENT DANS LA POCHE D'UN INSCRIT (28/11/2026)** : mesuré sur un compte gratuit, sa
+> barre par défaut n'avait que 4 entrées (`/moniteur` masqué) et aucun mode ne menait au pilote,
+> à `/trouver` ni à `/travail`. Mode **« Mon agent »** (`/travail` · `/trouver` · `/autopilote` ·
+> `/appels` · `/meetings`), **défaut d'un non-maître** (`MODE_DEFAUT_INSCRIT`) ; le maître garde
+> l'ancienne barre (sa mémoire musculaire). Le manifeste (app installée) ne porte plus notre marque
+> et ses raccourcis ouvrent ces écrans gratuits. `tests/modes-mobile.test.ts`.
+
 ### 2. Le parcours d'installation s'arrêtait au deuxième barreau sur un mobile
 `/demarrage` déroule ses étapes dans l'ordre. La deuxième est « Brancher
 l'envoi email », dont le premier geste est « colle-le dans `.env.local` ». Sur
@@ -2074,6 +2081,11 @@ et ce qu'il change, avant de valider.
   vérifié à chaque `npm test` : citations, nombre (59), citation cassée et sortie réelle du garde sont
   RELUS par le test dans le dépôt. « Garantie » est refusé par les interdits (`garanti…`) : la devise dit
   « intention ». **Publié le 04/11/2026** (`urn:li:ugcPost:7523852479122362368`).
+- **LE FILM « TON AGENT, DANS TA POCHE » (28/11/2026)** — `scripts/video/compositions/agent-en-poche/` ·
+  `tests/film-agent-en-poche.test.ts` · `marketing/post-agent-en-poche-2026-11-28.md`. Le premier jour d'un
+  nouveau client, filmé comme un VISITEUR sans compte (serveur sans comptes ni mot de passe = socle gratuit),
+  découpes MESURÉES dans la page. Le tournage a trouvé « Le client valide le premier email » servi à un inscrit
+  qui EST le client (reformulé : les phrases nomment le texte, jamais le valideur). **Prêt, pas publié.**
 - **10 M ne se met pas dans un `/goal`** : l'évaluateur ne lit que la
   conversation, et ce conteneur ne joint pas Supabase. Le nord vit dans
   `docs/OBJECTIF-10M.md` ; chaque `/goal` vise un livrable prouvable du palier

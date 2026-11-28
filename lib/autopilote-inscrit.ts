@@ -442,7 +442,7 @@ export function planifier(
   const envoyes = envoisAlpha24h(prospects, maintenant);
   const prets = aContacter(prospects, maintenant).filter((p) => dansLaCible(p, reglages));
   if (capacites.boite && capacites.envoiValide === false) {
-    attentes.push("Le client n'a pas validé le modèle d'email en vigueur : ALPHA lit les réponses, mais n'écrit à personne. Fais-le valider dans « Pilote automatique ».");
+    attentes.push("Le premier email n'est pas validé dans sa version actuelle : ALPHA lit les réponses, mais n'écrit à personne. Valide-le dans « Pilote automatique ».");
   } else if (capacites.boite) {
     if (!fenetre.open) attentes.push(`Hors des heures utiles (${fenetre.label}) : ALPHA lit, il n'écrit pas.`);
     else if (suspendu) attentes.push(`Le serveur d'envoi a demandé d'attendre : reprise à ${heureParis(suspendu)}.`);

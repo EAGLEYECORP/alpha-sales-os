@@ -1,0 +1,223 @@
+{
+  "site": "clairnet.example",
+  "lecture": {
+    "site": "https://clairnet.example",
+    "pagesLues": [
+      "https://clairnet.example/",
+      "https://clairnet.example/contact"
+    ],
+    "nom": {
+      "valeur": "Clair Net (démo)",
+      "source": "titre",
+      "page": "https://clairnet.example/",
+      "extrait": "<title>Clair Net (démo) — nettoyage de bureaux</title>"
+    },
+    "activite": {
+      "valeur": "Nettoyage de bureaux pour les entreprises et professionnels du Rhône.",
+      "source": "balise",
+      "page": "https://clairnet.example/",
+      "extrait": "Nettoyage de bureaux pour les entreprises et professionnels du Rhône."
+    },
+    "promesse": {
+      "valeur": "Clair Net (démo)",
+      "source": "titre",
+      "page": "https://clairnet.example/",
+      "extrait": "<h1>Clair Net (démo)</h1>"
+    },
+    "ville": null,
+    "zone": null,
+    "clienteles": [
+      {
+        "id": "professionnels",
+        "libelle": "entreprises et professionnels",
+        "role": "dirigeants",
+        "occurrences": 2,
+        "preuve": {
+          "valeur": "entreprises et professionnels",
+          "source": "texte",
+          "page": "https://clairnet.example/",
+          "extrait": "…Clair Net (démo) Nettoyage de bureaux pour les entreprises et professionnels. Des locaux propres chaque ma…"
+        }
+      }
+    ],
+    "email": null,
+    "telephone": null,
+    "lienRdv": null,
+    "dirigeant": null,
+    "siren": null,
+    "registre": null,
+    "manques": [
+      "Ni ville ni zone d'intervention lues — à préciser si tu prospectes localement.",
+      "Aucun lien de prise de rendez-vous sur le site (Calendly, Cal.com…)."
+    ]
+  },
+  "proposition": {
+    "agencyName": "Clair Net (démo)",
+    "offer": {
+      "city": "",
+      "whatYouSell": "Nettoyage de bureaux pour les entreprises et professionnels du Rhône.",
+      "valueProp": "Clair Net (démo)"
+    },
+    "bookingUrl": "",
+    "profil": {
+      "poste": "solo",
+      "metier": "nettoyage de bureaux pour les entreprises et professionnels du Rhône",
+      "cibleSecteur": "entreprises et professionnels",
+      "cibleRole": "dirigeants",
+      "cibleZone": ""
+    },
+    "dirigeant": ""
+  },
+  "registre": {
+    "results": [
+      {
+        "siren": "000000018",
+        "nom_complet": "CABINET COMPTABLE DES TERRASSES (DÉMO)",
+        "nom_raison_sociale": "CABINET COMPTABLE DES TERRASSES (DÉMO)",
+        "activite_principale": "69.20Z",
+        "etat_administratif": "A",
+        "statut_diffusion": "O",
+        "tranche_effectif_salarie": "11",
+        "date_creation": "2012-05-01",
+        "siege": {
+          "siret": "00000001800011",
+          "adresse": "10 RUE DE LA DEMO 69003 LYON",
+          "code_postal": "69003",
+          "departement": "69",
+          "libelle_commune": "LYON",
+          "activite_principale": "69.20Z",
+          "etat_administratif": "A",
+          "statut_diffusion_etablissement": "O"
+        },
+        "matching_etablissements": [
+          {
+            "siret": "00000001800011",
+            "adresse": "10 RUE DE LA DEMO 69003 LYON",
+            "code_postal": "69003",
+            "departement": "69",
+            "libelle_commune": "LYON",
+            "activite_principale": "69.20Z",
+            "etat_administratif": "A",
+            "statut_diffusion_etablissement": "O"
+          }
+        ],
+        "dirigeants": [],
+        "complements": {
+          "est_entrepreneur_individuel": false
+        }
+      },
+      {
+        "siren": "000000034",
+        "nom_complet": "AUDIT CONSEIL RIVE GAUCHE (DÉMO)",
+        "nom_raison_sociale": "AUDIT CONSEIL RIVE GAUCHE (DÉMO)",
+        "activite_principale": "69.20Z",
+        "etat_administratif": "A",
+        "statut_diffusion": "O",
+        "tranche_effectif_salarie": "12",
+        "date_creation": "2012-05-01",
+        "siege": {
+          "siret": "00000003400011",
+          "adresse": "11 RUE DE LA DEMO 69100 VILLEURBANNE",
+          "code_postal": "69100",
+          "departement": "69",
+          "libelle_commune": "VILLEURBANNE",
+          "activite_principale": "69.20Z",
+          "etat_administratif": "A",
+          "statut_diffusion_etablissement": "O"
+        },
+        "matching_etablissements": [
+          {
+            "siret": "00000003400011",
+            "adresse": "11 RUE DE LA DEMO 69100 VILLEURBANNE",
+            "code_postal": "69100",
+            "departement": "69",
+            "libelle_commune": "VILLEURBANNE",
+            "activite_principale": "69.20Z",
+            "etat_administratif": "A",
+            "statut_diffusion_etablissement": "O"
+          }
+        ],
+        "dirigeants": [],
+        "complements": {
+          "est_entrepreneur_individuel": false
+        }
+      },
+      {
+        "siren": "000000042",
+        "nom_complet": "EXPERTISE ET CHIFFRES (DÉMO)",
+        "nom_raison_sociale": "EXPERTISE ET CHIFFRES (DÉMO)",
+        "activite_principale": "69.20Z",
+        "etat_administratif": "A",
+        "statut_diffusion": "O",
+        "tranche_effectif_salarie": "11",
+        "date_creation": "2012-05-01",
+        "siege": {
+          "siret": "00000004200011",
+          "adresse": "12 RUE DE LA DEMO 69006 LYON",
+          "code_postal": "69006",
+          "departement": "69",
+          "libelle_commune": "LYON",
+          "activite_principale": "69.20Z",
+          "etat_administratif": "A",
+          "statut_diffusion_etablissement": "O"
+        },
+        "matching_etablissements": [
+          {
+            "siret": "00000004200011",
+            "adresse": "12 RUE DE LA DEMO 69006 LYON",
+            "code_postal": "69006",
+            "departement": "69",
+            "libelle_commune": "LYON",
+            "activite_principale": "69.20Z",
+            "etat_administratif": "A",
+            "statut_diffusion_etablissement": "O"
+          }
+        ],
+        "dirigeants": [],
+        "complements": {
+          "est_entrepreneur_individuel": false
+        }
+      },
+      {
+        "siren": "000000059",
+        "nom_complet": "BILAN PLUS (DÉMO)",
+        "nom_raison_sociale": "BILAN PLUS (DÉMO)",
+        "activite_principale": "69.20Z",
+        "etat_administratif": "A",
+        "statut_diffusion": "O",
+        "tranche_effectif_salarie": "21",
+        "date_creation": "2012-05-01",
+        "siege": {
+          "siret": "00000005900011",
+          "adresse": "13 RUE DE LA DEMO 69500 BRON",
+          "code_postal": "69500",
+          "departement": "69",
+          "libelle_commune": "BRON",
+          "activite_principale": "69.20Z",
+          "etat_administratif": "A",
+          "statut_diffusion_etablissement": "O"
+        },
+        "matching_etablissements": [
+          {
+            "siret": "00000005900011",
+            "adresse": "13 RUE DE LA DEMO 69500 BRON",
+            "code_postal": "69500",
+            "departement": "69",
+            "libelle_commune": "BRON",
+            "activite_principale": "69.20Z",
+            "etat_administratif": "A",
+            "statut_diffusion_etablissement": "O"
+          }
+        ],
+        "dirigeants": [],
+        "complements": {
+          "est_entrepreneur_individuel": false
+        }
+      }
+    ],
+    "total_results": 4,
+    "page": 1,
+    "per_page": 25,
+    "total_pages": 1
+  }
+}

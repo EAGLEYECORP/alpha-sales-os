@@ -1,0 +1,168 @@
+{
+  "_note": "Film « Ton agent, dans ta poche » du 28/11/2026 — ré mineur à l'accroche, une couleur par geste, ré majeur sur le logo. Les déclics suivent la frappe réelle (une capture par lettre, un déclic toutes les trois). Calée sur scripts/video/compositions/agent-en-poche.",
+  "duree": 32,
+  "accords": [
+    [
+      0.0,
+      [
+        73.42,
+        146.83,
+        220.0,
+        261.63,
+        329.63
+      ]
+    ],
+    [
+      3.6,
+      [
+        116.54,
+        146.83,
+        174.61,
+        220.0,
+        293.66
+      ]
+    ],
+    [
+      10.0,
+      [
+        87.31,
+        130.81,
+        174.61,
+        220.0,
+        261.63
+      ]
+    ],
+    [
+      16.6,
+      [
+        65.41,
+        130.81,
+        196.0,
+        261.63,
+        329.63
+      ]
+    ],
+    [
+      22.2,
+      [
+        98.0,
+        146.83,
+        196.0,
+        233.08,
+        293.66
+      ]
+    ],
+    [
+      27.6,
+      [
+        73.42,
+        146.83,
+        220.0,
+        293.66,
+        369.99
+      ]
+    ]
+  ],
+  "evenements": [
+    {
+      "t": 0.3,
+      "type": "tinte",
+      "hz": 587.33,
+      "pan": -0.2
+    },
+    {
+      "t": 0.62,
+      "type": "tinte",
+      "hz": 880,
+      "pan": 0.2
+    },
+    {
+      "t": 3.35,
+      "type": "souffle"
+    },
+    {
+      "t": 4.7,
+      "type": "declic",
+      "pan": -0.27
+    },
+    {
+      "t": 4.955,
+      "type": "declic",
+      "pan": -0.18
+    },
+    {
+      "t": 5.21,
+      "type": "declic",
+      "pan": -0.09
+    },
+    {
+      "t": 5.465,
+      "type": "declic",
+      "pan": 0.0
+    },
+    {
+      "t": 5.72,
+      "type": "declic",
+      "pan": 0.09
+    },
+    {
+      "t": 5.975,
+      "type": "declic",
+      "pan": 0.18
+    },
+    {
+      "t": 6.8,
+      "type": "pop"
+    },
+    {
+      "t": 9.75,
+      "type": "souffle"
+    },
+    {
+      "t": 10.4,
+      "type": "appui"
+    },
+    {
+      "t": 12.8,
+      "type": "pop"
+    },
+    {
+      "t": 14.7,
+      "type": "tic"
+    },
+    {
+      "t": 16.35,
+      "type": "souffle"
+    },
+    {
+      "t": 17.1,
+      "type": "pop"
+    },
+    {
+      "t": 21.95,
+      "type": "souffle"
+    },
+    {
+      "t": 22.7,
+      "type": "pop"
+    },
+    {
+      "t": 27.35,
+      "type": "souffle"
+    },
+    {
+      "t": 27.6,
+      "type": "impact"
+    },
+    {
+      "t": 28.45,
+      "type": "brillance"
+    },
+    {
+      "t": 29.9,
+      "type": "tinte",
+      "hz": 1174.66,
+      "pan": 0
+    }
+  ]
+}

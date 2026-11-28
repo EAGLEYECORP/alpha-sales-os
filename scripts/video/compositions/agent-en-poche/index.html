@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1350" />
+    <title>Alpha — Ton agent, dans ta poche</title>
+    <!--
+      Film du 28/11/2026 — « Ton agent, dans ta poche » : le premier jour d'un
+      nouveau client, pas à pas, sur le TÉLÉPHONE. Doctrine :
+      .claude/skills/alpha-motion/SKILL.md. Garde : tests/film-agent-en-poche.test.ts.
+
+      ⚠ LES ÉCRANS SONT RÉELS. `capturer.mjs` sert l'app construite comme à un
+      VISITEUR sans compte (socle gratuit, maître : non), dans une fenêtre de
+      téléphone, et photographie le vrai champ à chaque lettre, les vrais réglages
+      qui se posent, la vraie recherche au registre, la vraie carte de validation.
+      Seules les RÉPONSES du réseau sont remplacées (`donnees.json`, produit par le
+      vrai `lireSite` dans `preparer.ts`) : site `.example`, entreprises « (DÉMO) ».
+
+      Chaque phrase est vraie dans le code :
+        · « il lit ton site, il se règle »        → lib/lecture-site.ts (lireSite) · app/(app)/bienvenue
+        · « au registre officiel, métier et zone » → lib/trouver-clients.ts · lib/naf.ts
+        · « rien ne part sans ta validation »      → lib/validation-client.ts (envoiAutorise) · lib/autopilote-inscrit.ts
+        · « il écrit, lit les réponses, propose »  → lib/autopilote-inscrit.ts · lib/reponses-inscrit.ts · lib/creneaux-rdv.ts
+        · « tant qu'ALPHA est ouvert »             → la frontière du 21/10 (CLAUDE.md)
+        · la barre « Mon agent »                   → lib/modes-mobile.ts (MODE_DEFAUT_INSCRIT)
+
+      Refaire le rendu (depuis la racine du dépôt) :
+        npm run build && (npx next start -p 3112 &)
+        npx tsx scripts/video/compositions/agent-en-poche/preparer.ts
+        node scripts/video/compositions/agent-en-poche/capturer.mjs
+        bash scripts/video/hyperframes-bac-a-sable.sh && source "${ALPHA_VIDEO_OUTILS:-$HOME/.cache/alpha-video}/env.sh"
+        cp -r scripts/video/compositions/agent-en-poche /tmp/aep && gsap_local /tmp/aep
+        node scripts/video/bande-son.mjs scripts/video/partitions/agent-en-poche.json /tmp/aep/bande.wav
+        cd /tmp/aep && hyperframes check && hyperframes render
+      Polices : Bricolage Grotesque, Inter Tight, JetBrains Mono — licence SIL OFL 1.1.
+    -->
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Bricolage Grotesque"; font-weight: 700; src: url(BricolageGrotesque-700-latin.woff2) format("woff2"); }
+      @font-face { font-family: "Bricolage Grotesque"; font-weight: 800; src: url(BricolageGrotesque-800-latin.woff2) format("woff2"); }
+      @font-face { font-family: "Inter Tight"; font-weight: 500; src: url(InterTight-500-latin.woff2) format("woff2"); }
+      @font-face { font-family: "Inter Tight"; font-weight: 600; src: url(InterTight-600-latin.woff2) format("woff2"); }
+      @font-face { font-family: "Inter Tight"; font-weight: 700; src: url(InterTight-700-latin.woff2) format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(JetBrainsMono-500-latin.woff2) format("woff2"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url(JetBrainsMono-600-latin.woff2) format("woff2"); }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: #0a0807; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Inter Tight", sans-serif; color: #f3eee4; }
+
+      /* Fond partagé, IMMOBILE : la doctrine refuse la dérive d'ambiance. */
+      #fond { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, #18130d 0%, #0a0807 62%); }
+      .halo { position: absolute; border-radius: 50%; filter: blur(110px); }
+      #halo1 { width: 820px; height: 820px; left: -220px; top: -280px; background: rgba(232, 201, 138, 0.12); }
+      #halo2 { width: 720px; height: 720px; right: -240px; bottom: -220px; background: rgba(185, 143, 75, 0.09); }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(90% 70% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+      #grain { position: absolute; inset: 0; opacity: 0.06; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+      #entete { position: absolute; left: 55px; right: 55px; top: 66px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+      .aigle { background: #e8c98a; -webkit-mask: url(eagle-net.png) center / contain no-repeat; mask: url(eagle-net.png) center / contain no-repeat; }
+      #marque { display: flex; align-items: center; gap: 14px; font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 28px; letter-spacing: 0.05em; }
+      #marque i { font-style: normal; color: #e8c98a; }
+      #rubrique { font-family: "JetBrains Mono"; font-weight: 500; font-size: 28px; letter-spacing: 0.12em; color: #a79f92; }
+
+      .scene { position: absolute; inset: 0; }
+      .titre { position: absolute; left: 80px; width: 920px; font-family: "Bricolage Grotesque"; font-weight: 800; letter-spacing: -0.03em; line-height: 1.04; perspective: 900px; }
+      .ligne { display: block; white-space: nowrap; }
+      .mot { display: inline-block; transform-origin: 50% 80%; }
+      .or { background: linear-gradient(100deg, #f4e6c4 0%, #e8c98a 45%, #c9963f 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .surtitre { position: absolute; left: 55px; font-family: "JetBrains Mono"; font-weight: 600; font-size: 30px; letter-spacing: 0.12em; color: #e8c98a; white-space: nowrap; }
+      .surtitre b { display: inline-block; min-width: 46px; color: #0a0807; background: #e8c98a; border-radius: 10px; text-align: center; margin-right: 14px; }
+      #sous1 { position: absolute; left: 80px; top: 800px; font-size: 46px; font-weight: 500; color: #a79f92; white-space: nowrap; }
+      #sous1 b { color: #f3eee4; font-weight: 600; }
+      .legende { position: absolute; left: 55px; width: 970px; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 54px; letter-spacing: -0.02em; line-height: 1.1; color: #f3eee4; }
+      .legende em { font-style: normal; color: #e8c98a; }
+
+      /* ── Les écrans RÉELS : posés sur la couleur de la carte de l'app ── */
+      .ecran { position: absolute; left: 55px; width: 970px; padding: 30px; border-radius: 36px; background: #120e0b;
+        border: 1.5px solid rgba(243, 238, 228, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 50px 90px -40px rgba(0, 0, 0, 0.95); }
+      .ecran img { display: block; width: 910px; height: auto; }
+      /* Pendant la frappe, la fenêtre a la hauteur du champ AGRANDI ; elle se replie avec lui. */
+      .pile { position: relative; width: 910px; height: 165px; overflow: hidden; }
+      #aZ { position: absolute; left: 0; top: 0; width: 1547px; height: 165px; transform-origin: 0 0; }
+      /* « #aZ img » et non « .frappe » : « .ecran img » (plus spécifique) imposait 910 px —
+         vu au rendu, la caméra glissait sur une image qui n'était pas agrandie. */
+      #aZ img.frappe { position: absolute; left: 0; top: 0; width: 1547px; opacity: 0; }
+      .zoom { position: absolute; inset: 0; }
+      .fenetre { position: relative; overflow: hidden; }
+      .fenetre > img { position: absolute; left: 0; }
+      .rangee { position: relative; }
+      .rangee > div { position: absolute; left: 0; width: 910px; }
+      /* Un email : la boîte de réception est CLAIRE, comme chez le prospect. */
+      .mail { position: absolute; left: 55px; width: 970px; border-radius: 28px; overflow: hidden; background: #fffdf9;
+        box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.95), 0 0 0 1.5px rgba(243, 238, 228, 0.12); }
+      .mail > img { position: absolute; left: 0; width: 970px; height: auto; }
+      .surligne { position: absolute; left: 22px; right: 22px; border-radius: 14px; border: 3px solid rgba(201, 150, 63, 0.95);
+        box-shadow: 0 0 34px rgba(232, 201, 138, 0.45); }
+
+      #illustr { position: absolute; left: 0; width: 1080px; top: 1276px; text-align: center; font-family: "JetBrains Mono"; font-weight: 500; font-size: 28px; letter-spacing: 0.1em; color: #a79f92; }
+
+      /* ── La fin ── */
+      .centre { position: absolute; left: 0; width: 1080px; text-align: center; }
+      #eclair { position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 30%, rgba(232, 201, 138, 0.35), transparent 70%); }
+      #zK { top: 240px; font-family: "JetBrains Mono"; font-weight: 600; font-size: 34px; letter-spacing: 0.14em; color: #e8c98a; }
+      #grandAigle { position: absolute; left: 445px; top: 330px; width: 190px; height: 152px; filter: drop-shadow(0 0 44px rgba(232, 201, 138, 0.5)); }
+      #nom { top: 525px; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 96px; letter-spacing: 0.01em; perspective: 900px; }
+      #devise { top: 670px; font-size: 46px; font-weight: 500; color: #a79f92; line-height: 1.32; }
+      #devise b { color: #f3eee4; font-weight: 600; }
+      #appel { top: 880px; display: flex; justify-content: center; }
+      #pastille { position: relative; overflow: hidden; padding: 28px 50px; border-radius: 999px; background: linear-gradient(110deg, #b07d35, #7e5527); color: #fff8ea; font-weight: 600; font-size: 38px; box-shadow: 0 22px 56px -18px rgba(201, 150, 63, 0.7); }
+      #reflet { position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); mix-blend-mode: overlay; }
+    
+      .fenetre { width: 910px; }
+      #pileSite { position: relative; width: 910px; height: 297.1px; overflow: hidden; }
+      #pileSite img.frappe { position: absolute; left: 0; width: 910px; opacity: 0; }
+      #frontiere { position: absolute; left: 55px; width: 970px; font-family: "JetBrains Mono"; font-weight: 500; font-size: 28px; letter-spacing: 0.06em; color: #a79f92; }
+      .cadre { position: absolute; border-radius: 22px; border: 3px solid rgba(201, 150, 63, 0.95); box-shadow: 0 0 34px rgba(232, 201, 138, 0.45); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1350">
+      <div id="fond"></div>
+      <div id="halo1" class="halo" data-layout-allow-overflow></div>
+      <div id="halo2" class="halo" data-layout-allow-overflow></div>
+      <div id="vignette"></div>
+      <div id="grain"></div>
+
+      <div id="entete">
+        <div id="marque"><div class="aigle" style="width: 50px; height: 40px"></div><span>ALPHA <i>SALES OS</i></span></div>
+        <div id="rubrique">TON PREMIER JOUR</div>
+      </div>
+
+      <!-- 1 · L'accroche -->
+      <section id="s1" class="scene clip" data-start="0.0" data-duration="3.6" data-track-index="1">
+        <div id="s1in" class="scene">
+          <div class="titre" id="t1" style="top: 380px; font-size: 128px">
+            <span class="ligne"><span class="mot">Ton</span> <span class="mot">agent</span></span>
+            <span class="ligne"><span class="mot">commercial,</span></span>
+            <span class="ligne"><span class="mot or">dans</span> <span class="mot or">ta</span> <span class="mot or">poche.</span></span>
+          </div>
+          <div id="sous1" style="top: 900px">Quatre gestes. <b>Montre en main.</b></div>
+        </div>
+      </section>
+
+      <!-- 2 · Donne ton site -->
+      <section id="s2" class="scene clip" data-start="3.6" data-duration="6.4" data-track-index="1">
+        <div id="s2in" class="scene">
+          <div class="surtitre" id="aK" style="top: 150px"><b>1</b>DONNE TON SITE</div>
+          <div class="legende" id="aL" style="top: 205px">Il lit ton site. <em>Il se règle tout seul.</em></div>
+          <div class="ecran" id="aF" style="top: 360px"><div id="pileSite"><img class="frappe" id="f00" src="caps/site-00.png" alt="" style="top: -584.9px" /><img class="frappe" id="f01" src="caps/site-01.png" alt="" style="top: -584.9px" /><img class="frappe" id="f02" src="caps/site-02.png" alt="" style="top: -584.9px" /><img class="frappe" id="f03" src="caps/site-03.png" alt="" style="top: -584.9px" /><img class="frappe" id="f04" src="caps/site-04.png" alt="" style="top: -584.9px" /><img class="frappe" id="f05" src="caps/site-05.png" alt="" style="top: -584.9px" /><img class="frappe" id="f06" src="caps/site-06.png" alt="" style="top: -584.9px" /><img class="frappe" id="f07" src="caps/site-07.png" alt="" style="top: -584.9px" /><img class="frappe" id="f08" src="caps/site-08.png" alt="" style="top: -584.9px" /><img class="frappe" id="f09" src="caps/site-09.png" alt="" style="top: -584.9px" /><img class="frappe" id="f10" src="caps/site-10.png" alt="" style="top: -584.9px" /><img class="frappe" id="f11" src="caps/site-11.png" alt="" style="top: -584.9px" /><img class="frappe" id="f12" src="caps/site-12.png" alt="" style="top: -584.9px" /><img class="frappe" id="f13" src="caps/site-13.png" alt="" style="top: -584.9px" /><img class="frappe" id="f14" src="caps/site-14.png" alt="" style="top: -584.9px" /><img class="frappe" id="f15" src="caps/site-15.png" alt="" style="top: -584.9px" /><img class="frappe" id="f16" src="caps/site-16.png" alt="" style="top: -584.9px" /></div></div>
+          <div class="ecran" id="aB" style="top: 360px"><div class="fenetre" id="aBf" style="height: 809.3px"><img src="caps/bienvenue-0.png" alt="" style="top: -236.2px" /></div></div>
+        </div>
+      </section>
+
+      <!-- 3 · Il trouve tes clients -->
+      <section id="s3" class="scene clip" data-start="10.0" data-duration="6.6" data-track-index="1">
+        <div id="s3in" class="scene">
+          <div class="surtitre" id="bK" style="top: 150px"><b>2</b>IL TROUVE TES CLIENTS</div>
+          <div class="legende" id="bL" style="top: 205px">Au registre officiel, <em>par métier et par zone.</em></div>
+          <div class="ecran" id="bC" style="top: 360px"><div class="fenetre" id="bCf" style="height: 658.6px"><img src="caps/trouver-1.png" alt="" style="top: -716.1px" /></div></div>
+          <div class="ecran" id="bR" style="top: 360px"><div class="fenetre" id="bRf" style="height: 811.8px"><img src="caps/trouver-2.png" alt="" style="top: -1031.1px" /></div></div>
+          <div class="ecran" id="bI" style="top: 360px"><div class="fenetre" id="bIf" style="height: 529.1px"><img src="caps/trouver-4.png" alt="" style="top: -1242.7px" /></div></div>
+        </div>
+      </section>
+
+      <!-- 4 · Tu valides -->
+      <section id="s4" class="scene clip" data-start="16.6" data-duration="5.6" data-track-index="1">
+        <div id="s4in" class="scene">
+          <div class="surtitre" id="cK" style="top: 150px"><b>3</b>TU VALIDES SON EMAIL</div>
+          <div class="legende" id="cL" style="top: 205px">Rien ne part <em>sans ta validation.</em></div>
+          <div class="ecran" id="cE" style="top: 360px"><div class="fenetre" id="cEf" style="height: 812.7px"><img src="caps/email-0.png" alt="" style="top: -190.5px" /></div></div>
+        </div>
+      </section>
+
+      <!-- 5 · Il travaille -->
+      <section id="s5" class="scene clip" data-start="22.2" data-duration="5.4" data-track-index="1">
+        <div id="s5in" class="scene">
+          <div class="surtitre" id="dK" style="top: 150px"><b>4</b>IL TRAVAILLE, TU SIGNES</div>
+          <div class="legende" id="dL" style="top: 205px">Il écrit, lit les réponses, <em>te dit ce qui t'attend.</em></div>
+          <div class="ecran" id="dT" style="top: 360px"><div class="fenetre" id="dTf" style="height: 744.9px"><img src="caps/travail-0.png" alt="" style="top: -236.2px" /></div></div>
+          <div id="frontiere" style="top: 1205px">En ligne : il travaille tant qu'ALPHA est ouvert.</div>
+        </div>
+      </section>
+
+      <!-- 6 · La fin : la barre du pouce -->
+      <section id="s6" class="scene clip" data-start="27.6" data-duration="4.4" data-track-index="1">
+        <div id="eclair"></div>
+        <div id="eL" class="centre legende" style="top: 170px; left: 0; width: 1080px">Ton agent. <em>Dans ta main.</em></div>
+        <div class="ecran" id="eB" style="top: 300px"><div class="fenetre" id="eBf" style="height: 124.4px"><img src="caps/travail-0.png" alt="" style="top: -1847.9px" /></div></div>
+        <div id="grandAigle" class="aigle" style="top: 560px"></div>
+        <div id="nom" class="centre" style="top: 740px"><span class="mot">ALPHA</span> <span class="mot" style="color: #e8c98a">SALES OS</span></div>
+        <div id="devise" class="centre" style="top: 880px"><span class="ligne">Gratuit, sans compte.</span><b class="ligne">Essaie-le maintenant.</b></div>
+        <div id="appel" class="centre" style="top: 1060px"><div id="pastille"><div id="reflet" data-layout-allow-overflow></div><span>alphasalesos.eagleyecorp.fr/bienvenue</span></div></div>
+      </section>
+
+      <div id="illustr">ÉCRANS RÉELS · EXEMPLES ILLUSTRATIFS</div>
+
+      <audio id="bande" src="bande.wav" data-start="0" data-duration="32" data-track-index="5" data-volume="1"></audio>
+    </div>
+
+    <script>
+      // Doctrine (.claude/skills/alpha-motion) : longue décélération, aucun rebond ;
+      // révélation dans l'ordre de lecture ; tenues IMMOBILES ; sortie de l'ancien
+      // AVANT l'entrée du nouveau. La frappe est réelle : une capture par lettre.
+      const ENTREE = "power3.out";
+      const tl = gsap.timeline({ paused: true });
+      const mots = (sel) => gsap.utils.toArray(sel + " .mot");
+      const titre = (sel, t) =>
+        tl.fromTo(mots(sel), { opacity: 0, y: 60, rotationX: -45, filter: "blur(10px)" },
+          { opacity: 1, y: 0, rotationX: 0, filter: "blur(0px)", duration: 0.8, ease: ENTREE, stagger: 0.08 }, t);
+      const arrive = (cible, t, dy = 50, duree = 0.8) =>
+        tl.fromTo(cible, { opacity: 0, y: dy, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: duree, ease: ENTREE }, t);
+      const sort = (cible, t) => tl.to(cible, { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, t);
+
+      tl.fromTo("#entete", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in" }, 27.300);
+
+      // 1 · L'accroche
+      titre("#t1", 0.100);
+      arrive("#sous1", 0.900, 24, 0.7);
+      sort("#s1in", 3.300);
+
+      // 2 · Le site : la frappe (17 captures), puis les réglages qui se posent.
+      arrive("#aK", 3.700, 18, 0.5);
+      arrive("#aL", 3.800, 34, 0.7);
+      arrive("#aF", 4.000, 40, 0.6);
+      tl.set("#f00", { opacity: 1 }, 4.000);
+      for (let i = 1; i <= 16; i++) {
+        const t = 4.700 + (i - 1) * 0.085;
+        tl.set("#f" + String(i).padStart(2, "0"), { opacity: 1 }, t);
+        tl.set("#f" + String(i - 1).padStart(2, "0"), { opacity: 0 }, t);
+      }
+      sort("#aF", 6.500);
+      arrive("#aB", 6.800, 40, 0.8);
+      sort("#s2in", 9.700);
+
+      // 3 · Le registre : la demande, les entreprises, l'import.
+      arrive("#bK", 10.100, 18, 0.5);
+      arrive("#bL", 10.200, 34, 0.7);
+      arrive("#bC", 10.400, 40, 0.7);
+      sort("#bC", 12.500);
+      arrive("#bR", 12.800, 40, 0.8);
+      sort("#bR", 14.500);
+      arrive("#bI", 14.700, 40, 0.7);
+      sort("#s3in", 16.300);
+
+      // 4 · La validation
+      arrive("#cK", 16.700, 18, 0.5);
+      arrive("#cL", 16.800, 34, 0.7);
+      arrive("#cE", 17.100, 40, 0.8);
+      sort("#s4in", 21.900);
+
+      // 5 · Le travail
+      arrive("#dK", 22.300, 18, 0.5);
+      arrive("#dL", 22.400, 34, 0.7);
+      arrive("#dT", 22.700, 40, 0.8);
+      arrive("#frontiere", 23.600, 20, 0.6);
+      sort("#s5in", 27.300);
+
+      // 6 · La fin — un seul éclat, puis l'immobilité.
+      tl.fromTo("#eclair", { opacity: 0.9 }, { opacity: 0, duration: 0.9, ease: "expo.out" }, 27.600);
+      arrive("#eL", 27.650, 24, 0.6);
+      arrive("#eB", 27.800, 40, 0.7);
+      tl.fromTo("#grandAigle", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: ENTREE }, 28.300);
+      tl.fromTo("#nom .mot", { opacity: 0, y: 50, rotationX: -45, filter: "blur(10px)" },
+        { opacity: 1, y: 0, rotationX: 0, filter: "blur(0px)", duration: 0.8, ease: ENTREE, stagger: 0.12 }, 28.450);
+      arrive("#devise", 28.700, 22, 0.7);
+      arrive("#appel", 29.100, 26, 0.7);
+      tl.fromTo("#reflet", { xPercent: -120 }, { xPercent: 260, duration: 0.8, ease: "power2.inOut" }, 29.900);
+
+      document.fonts.ready.then(() => {
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      });
+    </script>
+  </body>
+</html>

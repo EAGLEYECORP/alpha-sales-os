@@ -28,6 +28,11 @@ import { prospectDefaults } from "./seed";
  * « Untel a validé le 28/11 par email » se vérifie ; « validé » ne se vérifie pas.
  *
  * ⚠ Le compte MAÎTRE n'est pas concerné : c'est notre marque et notre décision.
+ *
+ * ⚠ Les mots servent DEUX lecteurs (vu au tournage du 28/11) : l'inscrit qui se
+ * sert d'ALPHA pour lui-même valide SON email ; nous, quand nous opérons le compte
+ * d'un client, faisons valider le client. « Le client valide » était faux pour le
+ * premier — il est le client. Les phrases nomment donc le TEXTE, jamais le valideur.
  * ─────────────────────────────────────────────────────────────────────
  */
 
@@ -95,7 +100,7 @@ export function etatAccord(accord: AccordClient | undefined, texte: string): Eta
 /** L'accord, ou le motif du refus. Un nom de deux lettres n'est pas un nom. */
 export function poserAccord(texte: string, par: string, canal: CanalAccord, maintenant: Date): AccordClient | { refus: string } {
   const nom = par.trim();
-  if (nom.length < 3) return { refus: "Écris le nom de la personne qui a validé chez le client." };
+  if (nom.length < 3) return { refus: "Écris le nom de la personne qui valide." };
   if (!texte.trim()) return { refus: "Il n'y a pas de texte à valider." };
   return { empreinte: empreinte(texte), par: nom.slice(0, 80), canal, le: maintenant.toISOString() };
 }
@@ -106,8 +111,8 @@ export function phraseAccord(etat: EtatAccord, quoi: "le modèle d'email" | "le 
     const canal = CANAUX_ACCORD.find((c) => c.id === accord.canal)?.label ?? "";
     return `Validé par ${accord.par} ${canal}, le ${new Date(accord.le).toLocaleDateString("fr-FR")}.`;
   }
-  if (etat === "perime") return `Le client avait validé ${quoi}, mais le texte a changé depuis : il doit le revalider.`;
-  return `Le client n'a pas encore validé ${quoi}.`;
+  if (etat === "perime") return `${quoi[0].toUpperCase()}${quoi.slice(1)} avait été validé, mais le texte a changé depuis : il faut le revalider.`;
+  return `${quoi[0].toUpperCase()}${quoi.slice(1)} n'est pas encore validé.`;
 }
 
 /** Ce que le pilote d'un INSCRIT a le droit d'envoyer : rien tant que le modèle n'est pas validé. */

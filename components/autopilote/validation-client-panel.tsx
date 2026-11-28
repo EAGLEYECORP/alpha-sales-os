@@ -63,14 +63,14 @@ export function CarteAccord({
         </p>
       </div>
       <p className="text-[13px] text-paper-dim">
-        Envoie ce texte au client, tel quel. Rien ne part en son nom sans son accord, et si le texte change, l&apos;accord
-        tombe : il faudra le lui refaire valider.
+        Relis ce texte tel qu&apos;il partira. Rien ne part sans validation, et si le texte change, la validation tombe. Si tu
+        opères le compte d&apos;un client, c&apos;est lui qui valide : envoie-lui ce texte.
       </p>
       <pre className="panel whitespace-pre-wrap rounded-lg p-3 text-[13px] leading-relaxed text-paper">{texte}</pre>
       {etat !== "valide" && (
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-[12rem] flex-1 text-[12px] text-paper-dim">
-            Qui a validé chez le client
+            Qui valide (toi, ou ton client)
             <input className="input mt-1 w-full" value={par} onChange={(e) => setPar(e.target.value)} placeholder="Prénom Nom" />
           </label>
           <label className="text-[12px] text-paper-dim">
@@ -84,7 +84,7 @@ export function CarteAccord({
             </select>
           </label>
           <button className="btn-bronze px-3 py-2 text-[13px]" onClick={valider}>
-            Le client a validé ce texte
+            Valider ce texte
           </button>
         </div>
       )}
@@ -113,7 +113,7 @@ export function AccordEmailPilote({ reglages, regler }: { reglages: ReglagesAuto
   const accords: AccordsClient = reglages.accordsClient ?? {};
   return (
     <CarteAccord
-      titre="Le client valide le premier email"
+      titre="Valide le premier email avant qu'il parte"
       quoi="le modèle d'email"
       texte={texte}
       accord={accords.email}
@@ -130,7 +130,7 @@ export function AccordScriptAppel({ script }: { script: VerticalPlaybook }) {
   const accords: AccordsClient = reglages.accordsClient ?? {};
   return (
     <CarteAccord
-      titre="Le client valide le script d'appel"
+      titre="Valide le script d'appel"
       quoi="le script d'appel"
       texte={texteScript(script)}
       accord={accords.script}
