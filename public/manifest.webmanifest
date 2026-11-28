@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ALPHA SALES OS — EAGLEYE CORP",
-  "short_name": "ALPHA OS",
-  "description": "Système d'exploitation commercial Hormozi-natif — pipeline, campagnes, tracking, doctrine. Lyon.",
+  "name": "ALPHA SALES OS",
+  "short_name": "ALPHA",
+  "description": "Ton agent commercial en poche : il trouve tes clients, leur écrit, lit leurs réponses et pose tes rendez-vous. Tu valides, tu appelles, tu signes.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,15 +10,74 @@
   "background_color": "#0a0807",
   "theme_color": "#0a0807",
   "lang": "fr",
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Routines du jour", "url": "/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Pipeline", "url": "/pipeline", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Campagnes", "url": "/campaigns", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Mon agent",
+      "short_name": "Mon agent",
+      "url": "/travail",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Trouver des clients",
+      "short_name": "Trouver",
+      "url": "/trouver",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Pilote automatique",
+      "short_name": "Pilote",
+      "url": "/autopilote",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Appels du jour",
+      "short_name": "Appels",
+      "url": "/appels",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -73,6 +73,22 @@ export const MAX_ENTREES_BARRE = 5;
 
 export const MODES: ModeMobile[] = [
   {
+    /**
+     * ⚠⚠ L'AGENT DANS LA POCHE (28/11/2026). Mesuré avec `etatChemin` sur un
+     * compte gratuit : sa barre par défaut n'avait que QUATRE entrées
+     * (`/moniteur` lui est masqué), et AUCUN mode ne menait à son agent — ni le
+     * pilote, ni la recherche de clients, ni ce qu'ALPHA fait, ni les appels.
+     * Le produit dont la promesse est « ALPHA travaille pour toi » ne montrait
+     * pas ALPHA sur l'écran où il passe sa journée.
+     * Cinq écrans du socle gratuit, dans l'ordre d'une journée : ce qu'il fait
+     * et ce qu'il te demande · trouver · le pilote · appeler · les rendez-vous.
+     */
+    id: "agent",
+    label: "Mon agent",
+    quoi: "ALPHA en poche : ce qu'il fait, ce qu'il te demande, tes clients, tes appels.",
+    routes: ["/travail", "/trouver", "/autopilote", "/appels", "/meetings"],
+  },
+  {
     id: "terrain",
     label: "Terrain",
     quoi: "La tournée du jour : qui appeler, quoi décider, quoi débriefer.",
@@ -124,6 +140,14 @@ export const MODES: ModeMobile[] = [
 
 export const MODE_DEFAUT = "terrain";
 
+/**
+ * ⚠ LE DÉFAUT D'UN INSCRIT N'EST PAS CELUI DU MAÎTRE. La règle « le défaut est
+ * l'ancienne barre » protège une mémoire musculaire — celle du maître, qui s'en
+ * sert depuis septembre. Un inscrit n'a pas cette habitude, et l'ancienne barre
+ * lui arrivait amputée d'une entrée et sans son agent. Il ouvre donc sur lui.
+ */
+export const MODE_DEFAUT_INSCRIT = "agent";
+
 /** La clé de persistance, par navigateur — comme le repli du rail. */
 export const CLE_MODE = "alpha_mode_mobile";
 
@@ -151,7 +175,7 @@ export function modeActif(memorise: string | null, maitre: boolean): ModeMobile 
   const visibles = modesVisibles(maitre);
   return (
     visibles.find((m) => m.id === memorise) ??
-    visibles.find((m) => m.id === MODE_DEFAUT) ??
+    visibles.find((m) => m.id === (maitre ? MODE_DEFAUT : MODE_DEFAUT_INSCRIT)) ??
     visibles[0]
   );
 }

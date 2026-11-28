@@ -5,11 +5,14 @@ import { join } from "node:path";
 import {
   MODES,
   MODE_DEFAUT,
+  MODE_DEFAUT_INSCRIT,
   MAX_ENTREES_BARRE,
   CLE_MODE,
   modeActif,
   modesVisibles,
 } from "../lib/modes-mobile";
+import { etatChemin } from "../lib/verrous";
+import { BRIQUES_GRATUITES } from "../lib/entitlements";
 
 /**
  * ─────────────────────────────────────────────────────────────────────
@@ -137,10 +140,11 @@ test("⚠⚠ UN MODE MÉMORISÉ QUI N'EST PLUS VISIBLE NE VIDE PAS LA BARRE", ()
    */
   const repli = modeActif("machine", false);
   assert.ok(repli, "aucun mode rendu — la barre du bas serait vide");
-  assert.equal(repli.id, MODE_DEFAUT, "le repli doit ramener au mode par défaut, pas à n'importe lequel");
+  assert.equal(repli.id, MODE_DEFAUT_INSCRIT, "le repli d'un inscrit doit ramener à SON défaut, pas à n'importe lequel");
 
   // Et les cas bêtes, qui arrivent aussi : rien de mémorisé, valeur inconnue.
-  assert.equal(modeActif(null, false).id, MODE_DEFAUT);
+  assert.equal(modeActif(null, false).id, MODE_DEFAUT_INSCRIT);
+  assert.equal(modeActif(null, true).id, MODE_DEFAUT, "le défaut du maître a bougé : sa mémoire musculaire aussi");
   assert.equal(modeActif("mode-qui-nexiste-pas", true).id, MODE_DEFAUT);
   // Le maître, lui, garde son choix.
   assert.equal(modeActif("machine", true).id, "machine");
@@ -193,4 +197,38 @@ test("⚠ un écran MASQUÉ sort aussi de la barre du pouce, pas seulement du ra
   const shell = readFileSync(join(process.cwd(), "components/shell/app-shell.tsx"), "utf8")
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
   assert.match(shell, /barreDuMode\(mode\)\s*\.filter\(\(i\) => visible\(i\.href\)\)/, "la barre affiche des écrans masqués");
+});
+
+test("⚠⚠ L'AGENT EST DANS LA POCHE D'UN INSCRIT — cinq entrées, toutes ouvertes au gratuit", () => {
+  /**
+   * Mesuré le 28/11/2026 : la barre par défaut d'un compte gratuit n'avait que
+   * quatre entrées (`/moniteur` masqué) et aucun mode ne menait au pilote, à la
+   * recherche de clients ni à « ALPHA au travail ». Le test rejoue le VRAI
+   * contrôle d'accès : une entrée verrouillée dans le mode d'accueil serait un
+   * refus servi au premier toucher.
+   */
+  const agent = modeActif(null, false);
+  assert.equal(agent.id, "agent", "un inscrit n'ouvre pas sur son agent");
+  assert.equal(agent.routes.length, MAX_ENTREES_BARRE, "la barre d'accueil d'un inscrit n'est pas pleine");
+  for (const r of agent.routes) {
+    assert.equal(etatChemin(r, [...BRIQUES_GRATUITES], false, false).type, "ouvert", `${r} n'est pas ouvert à un compte gratuit`);
+  }
+  for (const r of ["/travail", "/trouver", "/autopilote"]) assert.ok(agent.routes.includes(r), `${r} manque à l'agent en poche`);
+});
+
+test("⚠ l'app installée sur l'écran d'accueil est celle de l'INSCRIT, pas la nôtre", () => {
+  /**
+   * Le manifeste est ce qu'un inscrit lit sous l'icône et dans l'appui long :
+   * il portait notre raison sociale, notre ville et un jargon interne, et ses
+   * raccourcis menaient aux campagnes (payantes). White-label : rien de nous,
+   * et chaque raccourci ouvre un écran du socle gratuit.
+   */
+  const m = JSON.parse(readFileSync(join(process.cwd(), "public/manifest.webmanifest"), "utf8"));
+  const texte = JSON.stringify(m);
+  assert.doesNotMatch(texte, /EAGLEYE|Hormozi|Lyon/i, "le manifeste parle de nous");
+  assert.ok(m.shortcuts.length >= 3 && m.shortcuts.length <= 4, "un appui long tient 3 ou 4 raccourcis");
+  for (const s of m.shortcuts) {
+    assert.ok(routesDuNav.has(s.url), `${s.url} n'est pas un écran de la navigation`);
+    assert.equal(etatChemin(s.url, [...BRIQUES_GRATUITES], false, false).type, "ouvert", `le raccourci ${s.url} est fermé au gratuit`);
+  }
 });
