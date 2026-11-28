@@ -2085,7 +2085,7 @@ et ce qu'il change, avant de valider.
   `tests/film-agent-en-poche.test.ts` · `marketing/post-agent-en-poche-2026-11-28.md`. Le premier jour d'un
   nouveau client, filmé comme un VISITEUR sans compte (serveur sans comptes ni mot de passe = socle gratuit),
   découpes MESURÉES dans la page. Le tournage a trouvé « Le client valide le premier email » servi à un inscrit
-  qui EST le client (reformulé : les phrases nomment le texte, jamais le valideur). **Prêt, pas publié.**
+  qui EST le client (reformulé : les phrases nomment le texte, jamais le valideur). **Publié le 28/11/2026** (`urn:li:ugcPost:7532559053152260096`, version française, un samedi après-midi — portée à mesurer).
 - **10 M ne se met pas dans un `/goal`** : l'évaluateur ne lit que la
   conversation, et ce conteneur ne joint pas Supabase. Le nord vit dans
   `docs/OBJECTIF-10M.md` ; chaque `/goal` vise un livrable prouvable du palier

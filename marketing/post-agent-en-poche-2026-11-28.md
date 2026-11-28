@@ -2,7 +2,7 @@
 
 Vidéo : `public/media/linkedin/agent-en-poche-2026-11-28.mp4` (32 s, 1080×1350).
 Garde : `tests/film-agent-en-poche.test.ts` (le texte ci-dessous passe par les mêmes interdits que le film).
-**Prêt, pas publié** : rien ne part sur LinkedIn sans le « go » de Zakaria.
+**Publié le 28/11/2026** sur « go » de Zakaria : `urn:li:ugcPost:7532559053152260096` (version française).
 
 ## Version française (celle à publier)
 
