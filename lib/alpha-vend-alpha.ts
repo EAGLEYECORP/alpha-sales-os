@@ -124,8 +124,11 @@ export const CONFIGURATION_ALPHA_VEND_ALPHA: ConfigurationAlphaVendAlpha = {
      * ne se sait qu'en s'y connectant : si le journal dit « Réponses non
      * lues », c'est l'autre. Même domaine que le SMTP (`securemail.pro`),
      * seule condition pour que le mot de passe y parte.
+     * ⚠ 09/12/2026 : `pop.` refusait à chaque passage (« l'hébergeur refuse la
+     * lecture avec ce mot de passe »), depuis au moins le 30/11. Bascule sur
+     * `mail.`, en base (`pilote_serveur.reglages`, sur « go IMAP ») et ici.
      */
-    imapHost: "pop.securemail.pro",
+    imapHost: "mail.securemail.pro",
     canalRdv: "visio",
     dureeRdvMin: 20,
   },

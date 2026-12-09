@@ -15,7 +15,7 @@ function ev(over: Partial<TimelineEvent>): TimelineEvent {
 function fixture(over: Partial<Prospect> = {}): Prospect {
   return {
     id: "p1", name: "Marc", company: "Test SARL", sector: "artisan", city: "Lyon",
-    phone: "0465710000", email: "m@t.fr", stage: "contact", trust: 50, likeness: 50, auditScore: 60,
+    phone: "0465710000", siren: "000000018", email: "m@t.fr", stage: "contact", trust: 50, likeness: 50, auditScore: 60,
     conviction: 5, monthlyValue: 115, setupValue: 990, probability: 20, ignoranceTax: 0,
     croyances: { produit: 5, soutien: 5, pourLui: 5 }, obstacles: [], objections: [], events: [],
     demoShownBeforePrice: false, nextStep: null, tags: [], attachments: [], notes: "",
@@ -151,4 +151,19 @@ test("campagne — la répartition des écarts explique ce qui bloque le volume"
   const b = skipBreakdown(run);
   assert.equal(b[0].reason, "opposition");
   assert.equal(b[0].count, 2);
+});
+
+test("⚠⚠ loi n° 2025-594 — sans preuve de professionnel, le robot n'appelle pas (le SIREN ou le consentement prouvent)", () => {
+  // Le robot passait `isProfessional: true` écrit en dur : une fiche sans
+  // SIREN (un mobile, un particulier possible) partait dans la file d'appels.
+  const sansPreuve = fixture({ id: "np", siren: undefined, notes: "" });
+  const run = buildCampaignRun([sansPreuve], { now: NOW });
+  assert.equal(run.queue.length, 0, "une fiche sans SIREN ni consentement est appelée par le robot");
+  const s = run.skipped.find((x) => x.prospectId === "np");
+  assert.equal(s?.reason, "conformite");
+  assert.match(s!.detail, /2025-594/);
+  // Le consentement recueilli à la main rouvre l'appel ; le SIREN aussi.
+  const consenti = fixture({ id: "ok", siren: undefined, notes: "", tags: ["consentement-appel"] });
+  assert.equal(buildCampaignRun([consenti], { now: NOW }).queue.length, 1, "le consentement recueilli ne rouvre pas l'appel");
+  assert.equal(buildCampaignRun([fixture({ id: "sir" })], { now: NOW }).queue.length, 1, "une fiche avec SIREN n'est plus appelée");
 });

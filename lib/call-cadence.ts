@@ -132,6 +132,41 @@ export function cibleDepuisProspect(p: { phone?: string; notes?: string; siren?:
 }
 
 /**
+ * ─────────────────────────────────────────────────────────────────────
+ * ⚠⚠ LOI N° 2025-594 (EN VIGUEUR DEPUIS LE 11/08/2026) — LA PREUVE D'UN PRO.
+ *
+ * Le démarchage téléphonique d'un CONSOMMATEUR est interdit sans son
+ * consentement préalable (relevé le 20/11/2026, source DGCCRF citée par une
+ * recherche : texte à relire, la règle appliquée ici est la lecture prudente).
+ * Le B2B n'est pas visé. La question qui décide d'un appel à froid n'est donc
+ * plus « combien de fois ? » (décret n° 2022-1313, état d'AVANT pour les
+ * particuliers) mais « a-t-on la PREUVE que c'est un professionnel ? ».
+ *
+ * ⚠ LE ROBOT RÉPONDAIT « OUI » À TOUT LE MONDE : `buildCampaignRun` passait
+ * `isProfessional: true` écrit en dur à `outboundComplianceGate`. La porte
+ * existait, juste, testée — et son seul appelant automatique la court-circuitait.
+ * Trouvé le 09/12/2026 en lisant le chemin réel, pas un test.
+ *
+ * Deux preuves seulement : un SIREN valide (entreprise inscrite au registre),
+ * ou le tag `consentement-appel` posé par un humain qui a recueilli l'accord.
+ * Un mobile, un nom qui « fait entreprise », une catégorie Google ne prouvent
+ * rien : dans le doute, le robot n'appelle pas. Ne pas appeler coûte un
+ * créneau ; appeler un particulier sans accord coûte une infraction.
+ * ─────────────────────────────────────────────────────────────────────
+ */
+export const TAG_CONSENTEMENT_APPEL = "consentement-appel";
+
+export function preuveProfessionnelle(p: { siren?: string; notes?: string; tags?: string[] }): string | null {
+  const siren = sirenDeLaFiche(p);
+  if (siren && siren.replace(/\D/g, "").length >= 9) return `SIREN ${siren}`;
+  if ((p.tags ?? []).includes(TAG_CONSENTEMENT_APPEL)) return "consentement recueilli (tag posé à la main)";
+  return null;
+}
+
+export const REFUS_SANS_PREUVE_PRO =
+  "Aucun SIREN ni consentement : rien ne prouve un professionnel. Depuis le 11/08/2026 (loi n° 2025-594), un particulier ne se démarche plus par téléphone sans son accord préalable — croise la fiche avec le registre, ou pose le tag « consentement-appel » si l'accord a été recueilli.";
+
+/**
  * Le nombre de rappels réellement autorisés sur cette cible.
  *
  * Rend AUSSI la raison : un plafond appliqué sans motif se contourne au

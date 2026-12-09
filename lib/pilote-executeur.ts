@@ -194,13 +194,13 @@ async function lire(pp: PortesPilote) {
     const texte = `Réponses non lues : ${rep.raison ?? "réponse illisible"}`;
     // On ne remplit pas le journal de la même panne toutes les quatre minutes.
     if (pp.etat().journal[0]?.texte !== texte) noter(pp, { type: "erreur", texte });
-    pp.majEtat((e) => ({ ...e, derniereLecture: maintenant.toISOString() }));
+    pp.majEtat((e) => ({ ...e, derniereLecture: maintenant.toISOString(), erreurLecture: texte }));
     return;
   }
   const vues = new Set(etat.reponsesVues);
   const nouvelles = rep.messages.filter((m) => !vues.has(idReponse(m))).reverse();
   for (const m of nouvelles) await traiterReponse(pp, m);
-  pp.majEtat((e) => ({ ...e, derniereLecture: maintenant.toISOString() }));
+  pp.majEtat((e) => ({ ...e, derniereLecture: maintenant.toISOString(), derniereLectureReussie: maintenant.toISOString(), erreurLecture: undefined }));
 }
 
 async function traiterReponse(pp: PortesPilote, m: MessageLu) {

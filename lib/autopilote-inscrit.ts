@@ -135,6 +135,17 @@ export interface EtatAutopilote {
   /** Crédits Dropcontact restants, dernier chiffre connu (réponse ou refus). */
   creditsDropcontact?: number;
   derniereLecture?: string;
+  /**
+   * ⚠ La dernière lecture qui a RÉUSSI (09/12/2026). `derniereLecture` avance
+   * aussi sur une panne (elle règle le rythme des essais), et le journal ne
+   * réécrit pas une panne identique : une boîte refusée depuis des jours et une
+   * boîte lue sans rien de neuf laissaient la même trace. Mesuré en production :
+   * IMAP refusé à chaque passage depuis au moins le 30/11, invisible hors du
+   * matin. Ce champ ne bouge QUE sur une lecture réussie ; `erreurLecture` porte
+   * la panne en cours, effacée au premier succès.
+   */
+  derniereLectureReussie?: string;
+  erreurLecture?: string;
 }
 
 export const ETAT_AUTOPILOTE_VIDE: EtatAutopilote = {

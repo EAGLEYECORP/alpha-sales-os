@@ -1,5 +1,5 @@
 import type { Prospect } from "./types";
-import { cadenceFor, cibleDepuisProspect } from "./call-cadence";
+import { cadenceFor, cibleDepuisProspect, preuveProfessionnelle, REFUS_SANS_PREUVE_PRO } from "./call-cadence";
 import { attemptsFromEvents } from "./master-rappel";
 import { vitalSigns } from "./vital-signs";
 import { deepDive, briefForScript } from "./deep-dive";
@@ -220,9 +220,12 @@ export function buildCampaignRun(prospects: Prospect[], opts: RunOptions = {}): 
 
     // Droit d'opposition + cible professionnelle : porte dure, non contournable.
     const optedOut = (p.tags ?? []).includes(DO_NOT_CALL_TAG);
-    const gate = outboundComplianceGate({ mode, isProfessional: true, optedOut, now });
+    // ⚠ `isProfessional` se PROUVE (SIREN ou consentement), il ne s'écrit plus
+    // en dur : loi n° 2025-594, voir `preuveProfessionnelle`.
+    const pro = preuveProfessionnelle(p) !== null;
+    const gate = outboundComplianceGate({ mode, isProfessional: pro, optedOut, now });
     if (!gate.ok) {
-      push(p, optedOut ? "opposition" : "conformite", gate.blockers.join(" "));
+      push(p, optedOut ? "opposition" : "conformite", optedOut ? gate.blockers.join(" ") : REFUS_SANS_PREUVE_PRO);
       continue;
     }
 

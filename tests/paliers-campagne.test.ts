@@ -58,6 +58,9 @@ const fiche = (id: string, events: TimelineEvent[] = []): Prospect =>
     sector: "artisan",
     city: "Lyon",
     phone: "0465710000",
+    // SIREN de test HORS registre : sans preuve de professionnel, le robot
+    // n'appelle plus (loi n° 2025-594, `preuveProfessionnelle`).
+    siren: "000000018",
     email: "m@t.fr",
     stage: "contact",
     trust: 50,

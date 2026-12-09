@@ -6,6 +6,7 @@ import { NextRequest } from "next/server";
 import { prospectDefaults } from "../lib/seed";
 import type { Prospect } from "../lib/types";
 import { passagePilote } from "../lib/pilote-executeur";
+import { MARQUE_PREMIER } from "../lib/autopilote-inscrit";
 import { aReecrire, expediteurServeur, mondeServeur, portesServeur, reglagesServeur, type DepsServeur } from "../lib/pilote-serveur";
 import { CONFIGURATION_ALPHA_VEND_ALPHA } from "../lib/alpha-vend-alpha";
 import { LIMITE_LECTURE } from "../lib/lecture-serveur";
@@ -190,4 +191,24 @@ test("⚠⚠ MAÎTRE SEUL : les portes du serveur ne connaissent qu'UNE cible et
   assert.doesNotMatch(src, /\btenant/i, "aucun locataire n'entre dans le pilote serveur");
   const interrupteur = readFileSync(join(RACINE, "app/api/autopilote/serveur/route.ts"), "utf8");
   assert.equal((interrupteur.match(/if \(!droits\.maitre\) return NextResponse\.json\(\{ error: "réservé au compte maître" \}, \{ status: 403 \}\)/g) ?? []).length, 2);
+});
+
+test("⚠⚠ une lecture de boîte RÉUSSIE se distingue d'une panne répétée (le journal ne réécrit pas une panne identique)", async () => {
+  // Mesuré en production le 09/12/2026 : IMAP refusé à chaque passage, mais
+  // `derniereLecture` avançait et le journal se taisait — même trace qu'une
+  // boîte lue sans rien de neuf.
+  // Une fiche déjà écrite : son adresse est SUIVIE, donc la boîte se lit.
+  const ecrite = fiche({
+    id: "a", company: "AGENCE A (DÉMO)", email: "a@agence.example.com", stage: "contact",
+    events: [{ id: "e1", date: new Date(MARDI_10H.getTime() - 86_400_000).toISOString(), kind: "email", summary: `${MARQUE_PREMIER} : test` }],
+  });
+  const m = mondeServeur([ecrite], [], null);
+  const panne = { ...deps([]), lireReponses: async () => ({ etat: "non-lu" as const, raison: "refus IMAP" }) };
+  await passagePilote(portesServeur(m, panne), { boite: true });
+  assert.equal(m.etat.derniereLectureReussie, undefined, "une panne a marqué une lecture réussie");
+  assert.match(m.etat.erreurLecture ?? "", /refus IMAP/);
+  const uneHeurePlusTard = { ...deps([]), maintenant: () => new Date(MARDI_10H.getTime() + 3_600_000) };
+  await passagePilote(portesServeur(m, uneHeurePlusTard), { boite: true });
+  assert.ok(m.etat.derniereLectureReussie, "une lecture réussie n'a laissé aucune trace");
+  assert.equal(m.etat.erreurLecture, undefined, "la panne survit au premier succès");
 });
