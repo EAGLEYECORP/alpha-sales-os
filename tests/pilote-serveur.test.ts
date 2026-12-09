@@ -212,3 +212,13 @@ test("⚠⚠ une lecture de boîte RÉUSSIE se distingue d'une panne répétée 
   assert.ok(m.etat.derniereLectureReussie, "une lecture réussie n'a laissé aucune trace");
   assert.equal(m.etat.erreurLecture, undefined, "la panne survit au premier succès");
 });
+
+test("⚠ après une panne, la boîte se relit depuis la dernière lecture RÉUSSIE, pas depuis le dernier essai", async () => {
+  const { depuisLecture, ETAT_AUTOPILOTE_VIDE } = await import("../lib/autopilote-inscrit");
+  const now = new Date("2026-12-09T19:00:00Z");
+  const panne = { ...ETAT_AUTOPILOTE_VIDE, derniereLecture: "2026-12-09T18:55:00Z", erreurLecture: "refus IMAP", derniereLectureReussie: "2026-12-01T10:00:00Z" };
+  assert.equal(depuisLecture(panne, now).toISOString(), "2026-11-30T10:00:00.000Z", "la fenêtre suit l'essai raté et perd les réponses de la panne");
+  // Jamais lue avec succès, panne en cours : la fenêtre la plus large (30 j au plus).
+  const jamais = { ...ETAT_AUTOPILOTE_VIDE, derniereLecture: "2026-12-09T18:55:00Z", erreurLecture: "refus IMAP" };
+  assert.ok(depuisLecture(jamais, now).getTime() <= now.getTime() - 14 * 86_400_000);
+});

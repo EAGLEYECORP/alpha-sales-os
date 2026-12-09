@@ -334,7 +334,12 @@ export function adressesSuivies(prospects: Prospect[], maintenant: Date): string
 
 /** Depuis quand relire : la veille de la dernière lecture, 14 jours la première fois. */
 export function depuisLecture(etat: EtatAutopilote, maintenant: Date): Date {
-  const derniere = etat.derniereLecture ? Date.parse(etat.derniereLecture) : NaN;
+  // ⚠ Depuis la dernière lecture RÉUSSIE (09/12/2026) : `derniereLecture` avance
+  // aussi sur une panne, et la fenêtre ne couvrait alors que la veille — les
+  // réponses arrivées pendant la panne n'étaient jamais relues. Un état écrit
+  // avant ce champ retombe sur l'ancien comportement.
+  const repere = etat.derniereLectureReussie ?? (etat.erreurLecture ? undefined : etat.derniereLecture);
+  const derniere = repere ? Date.parse(repere) : NaN;
   const base = Number.isFinite(derniere) ? derniere - JOUR_MS : maintenant.getTime() - 14 * JOUR_MS;
   return new Date(Math.max(base, maintenant.getTime() - 30 * JOUR_MS));
 }
