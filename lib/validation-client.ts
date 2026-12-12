@@ -63,13 +63,13 @@ export type EtatAccord = "jamais" | "valide" | "perime";
 /** La fiche modèle : ce que le client relit, sans le nom d'une vraie société. */
 export const SOCIETE_MODELE = "[Nom de la société]";
 
-function ficheModele(): Prospect {
+function ficheModele(email: string): Prospect {
   return {
     ...prospectDefaults,
     id: "modele-validation",
     company: SOCIETE_MODELE,
     name: "",
-    email: "contact@exemple.example",
+    email,
     sector: "autre",
     city: "",
     stage: "prospect",
@@ -87,8 +87,16 @@ export function gabaritEmail(
   s: { accountId?: string; closerName?: string; agencyName?: string; bookingUrl?: string },
   inscrit: ExpediteurInscrit | null,
 ): { subject: string; body: string; texte: string } {
-  const m = premierMessage(ficheModele(), s, inscrit);
-  return { ...m, texte: `Objet : ${m.subject}\n\n${m.body}` };
+  // ⚠ DEUX messages partent selon l'adresse trouvée (nominative, ou générique :
+  // contact@, info@… — `adresseGenerique`). L'accord porte sur les DEUX textes
+  // exacts : n'en montrer qu'un ferait partir l'autre sans que personne l'ait lu.
+  const m = premierMessage(ficheModele("prenom.nom@exemple.example"), s, inscrit);
+  const g = premierMessage(ficheModele("contact@exemple.example"), s, inscrit);
+  const deux = m.body !== g.body;
+  const texte = deux
+    ? `Quand l'adresse est celle d'une personne :\n\nObjet : ${m.subject}\n\n${m.body}\n\n— — —\n\nQuand l'adresse est générique (contact@, info@…) :\n\nObjet : ${g.subject}\n\n${g.body}`
+    : `Objet : ${m.subject}\n\n${m.body}`;
+  return { ...m, texte };
 }
 
 /** Où en est l'accord du client sur CE texte. */

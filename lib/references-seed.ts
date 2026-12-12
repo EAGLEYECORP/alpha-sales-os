@@ -322,4 +322,53 @@ export const CASHVERTISING: Reference = {
 };
 
 /** Le catalogue livré. S'ajoute à la main depuis le Cerveau, jamais d'office. */
-export const REFERENCES_LIVREES: Reference[] = [CASHVERTISING];
+/**
+ * Predictable Revenue — entrée le 12/12/2026, lue dans la synthèse publique
+ * `wondelai/skills` (MIT). On en garde UNE mécanique, branchée dans le pilote
+ * (`adresseGenerique` / `messageAiguillage`, `lib/autopilote-inscrit.ts`).
+ */
+export const PREDICTABLE_REVENUE: Reference = {
+  id: "predictable-revenue",
+  titre: "Predictable Revenue",
+  auteur: "Aaron Ross, Marylou Tyler",
+  type: "livre",
+  annee: 2011,
+  fiabilite: "praticien",
+  pourquoi:
+    "La méthode de prospection sortante qui sépare celui qui prospecte de celui qui conclut. On en prend la demande d'aiguillage, parce que nos emails trouvés sont surtout des adresses génériques ; ses taux de réponse annoncés ne sont mesurés nulle part chez nous.",
+  lecons: [
+    {
+      id: "pr01-aiguillage",
+      titre: "À une adresse générique, demander la bonne personne",
+      quoi: "Écrire à quelqu'un qui ne décide pas pour lui demander une seule chose : qui est la bonne personne. Court, sans argumentaire, facile à transmettre.",
+      statut: "applicable",
+      tags: ["email", "premier-message", "aiguillage"],
+    },
+    {
+      id: "pr02-separer-roles",
+      titre: "Séparer prospecter et conclure",
+      quoi: "Celui qui conclut ne doit pas passer ses journées à chercher ; la prospection devient un poste à part, mesuré en rendez-vous qualifiés.",
+      statut: "applicable",
+      tags: ["organisation", "pilote"],
+    },
+    {
+      id: "pr03-mail-rupture",
+      titre: "Le mail de rupture à J+14",
+      quoi: "Un dernier message du type « Dois-je fermer votre dossier ? », présenté comme celui qui obtient le plus de réponses de la séquence.",
+      statut: "conflit-doctrine",
+      reserve: "On ne relance qu'avec une raison NEUVE, jamais sur un prétexte (lib/raison-neuve.ts) : « fermer votre dossier » fabrique une rareté qui n'existe pas.",
+      tags: ["relance"],
+    },
+    {
+      id: "pr04-taux-annonces",
+      titre: "9 à 15 % de réponse à l'email d'aiguillage",
+      quoi: "Taux de réponse annoncé pour l'email qui demande la bonne personne, contre 1 à 3 % pour un email froid classique.",
+      statut: "bloque",
+      reserve: "Chiffre de praticien, mesuré chez d'autres et dans un autre marché : il ne se cite ni dans un message ni sur la vitrine tant que nos propres envois ne l'ont pas mesuré.",
+      tags: ["mesure"],
+    },
+  ],
+  ajouteeLe: "2026-12-12",
+};
+
+export const REFERENCES_LIVREES: Reference[] = [CASHVERTISING, PREDICTABLE_REVENUE];

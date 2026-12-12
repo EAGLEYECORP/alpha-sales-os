@@ -4,7 +4,7 @@ import {
   FIABILITES, STATUTS, alertes, entete, idDepuisTitre, referenceVersNotes, resumer,
   utilisables, validerReference, type Reference,
 } from "../lib/references";
-import { CASHVERTISING, REFERENCES_LIVREES } from "../lib/references-seed";
+import { CASHVERTISING, PREDICTABLE_REVENUE, REFERENCES_LIVREES } from "../lib/references-seed";
 import { contextFromNotes, search, type KnowledgeNote } from "../lib/knowledge";
 import { elaguer, MAX_LECONS_TERRAIN } from "../lib/apprentissage";
 
@@ -318,4 +318,12 @@ test("contexte IA — les leçons bloquées ne sont PAS retirées du contexte", 
   for (const n of bloquees) {
     assert.ok(ctx.includes(n.title), `« ${n.title} » a disparu du contexte`);
   }
+});
+
+test("predictable-revenue — valide, et ce qui heurte la doctrine est marqué (mail de rupture, taux annoncés)", () => {
+  assert.deepEqual(validerReference(PREDICTABLE_REVENUE), []);
+  const statut = (id: string) => PREDICTABLE_REVENUE.lecons.find((l) => l.id === id)?.statut;
+  assert.equal(statut("pr03-mail-rupture"), "conflit-doctrine");
+  assert.equal(statut("pr04-taux-annonces"), "bloque");
+  assert.ok(REFERENCES_LIVREES.includes(PREDICTABLE_REVENUE));
 });

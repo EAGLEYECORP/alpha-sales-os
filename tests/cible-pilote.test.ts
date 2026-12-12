@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { prospectDefaults } from "../lib/seed";
 import type { Prospect } from "../lib/types";
 import { CONFIGURATION_ALPHA_VEND_ALPHA as C } from "../lib/alpha-vend-alpha";
-import { dansLaCible, ETAT_AUTOPILOTE_VIDE, planifier, premierMessage } from "../lib/autopilote-inscrit";
+import { dansLaCible, ETAT_AUTOPILOTE_VIDE, planifier, premierMessage, adresseGenerique } from "../lib/autopilote-inscrit";
 import { reglagesServeur } from "../lib/pilote-serveur";
 import { codeNafValide } from "../lib/naf";
 
@@ -35,10 +35,30 @@ test("la cible du maître : promoteurs de logements, 10 salariés ou plus, codes
 });
 
 test("⚠⚠ le premier message dit la cible (promoteurs), et ne promet que ce qu'ALPHA fait", () => {
-  const m = premierMessage(fiche({ id: "a", company: "PROMOTEUR A (DÉMO)", email: "contact@promoteur-a.example" }), { accountId: "eagleye", agencyName: C.agencyName }, { profil: C.profil, agencyName: C.agencyName, city: C.ville });
+  const exp = { profil: C.profil, agencyName: C.agencyName, city: C.ville };
+  const m = premierMessage(fiche({ id: "a", company: "PROMOTEUR A (DÉMO)", email: "camille.martin@promoteur-a.example" }), { accountId: "eagleye", agencyName: C.agencyName }, exp);
   assert.match(m.body, /je m'adresse aux dirigeants \(promoteurs immobiliers\)/);
   assert.ok(m.body.includes(`Est-ce qu'${C.profil.metier}, c'est un sujet chez vous en ce moment ?`));
   assert.doesNotMatch(m.body, /je travaille avec|nos clients|garanti|appels? manqu/i);
+
+  // ⚠ Une adresse GÉNÉRIQUE (contact@, info@…) reçoit la demande d'aiguillage :
+  // une seule question, la bonne personne — mêmes interdits, même divulgation.
+  const g = premierMessage(fiche({ id: "b", company: "PROMOTEUR B (DÉMO)", email: "contact@promoteur-b.example" }), { accountId: "eagleye", agencyName: C.agencyName }, exp);
+  assert.match(g.subject, /à qui m'adresser/);
+  assert.match(g.body, /Je m'adresse aux dirigeants \(promoteurs immobiliers\)/);
+  assert.ok(g.body.includes(C.profil.metier), "le sujet n'est pas nommé : l'accueil ne sait pas à qui transmettre");
+  assert.match(g.body, /qui, chez vous, suit ce sujet/);
+  assert.doesNotMatch(g.body, /je travaille avec|nos clients|garanti|appels? manqu|fermer votre dossier/i);
+  assert.match(g.body, /assistant|IA/i, "la divulgation IA manque");
+});
+
+test("adresseGenerique : le PREMIER segment décide ; l'inconnu reste nominatif", () => {
+  for (const a of ["contact@x.example", "info@x.example", "serviceclient.realestate@x.example", "accueil-lyon@x.example", "Commercial@X.example"]) {
+    assert.equal(adresseGenerique(a), true, a);
+  }
+  for (const a of ["camille.martin@x.example", "bascule-service-marketing@x.example", "", undefined, "c.martin@x.example"]) {
+    assert.equal(adresseGenerique(a), false, String(a));
+  }
 });
 
 test("dansLaCible : un code d'activité hors cible écarte, l'absence de code laisse passer", () => {

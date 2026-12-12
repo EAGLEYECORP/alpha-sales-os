@@ -91,3 +91,10 @@ test("le compte rendu compte ce qui est consigné, dit d'abord ce qui attend le 
   assert.match(vide, /0 premier email envoyé/);
   assert.match(vide, /Rien n'attend de décision/);
 });
+
+test("⚠⚠ l'accord du client couvre les DEUX messages : adresse nominative ET adresse générique", () => {
+  const inscrit = { profil: { poste: "solo" as const, metier: "le nettoyage de bureaux", cibleSecteur: "PME", cibleRole: "dirigeants", cibleZone: "" }, agencyName: "Clair Net (démo)", city: "" };
+  const t = gabaritEmail({ agencyName: "Clair Net (démo)" }, inscrit).texte;
+  assert.match(t, /Est-ce que le nettoyage de bureaux, c'est un sujet/, "le message nominatif manque au texte validé");
+  assert.match(t, /qui, chez vous, suit ce sujet/, "l'aiguillage partirait sans avoir été validé");
+});

@@ -16,7 +16,7 @@ import { codeNafValide } from "./naf";
 import { emailBody, emailSubject } from "./mail-compose";
 import { DIVULGATION_ECRITE } from "./signature-ia";
 import type { AccordsClient } from "./validation-client";
-import type { ExpediteurInscrit } from "./approche-ecrite";
+import { approcheInscrit, type ExpediteurInscrit } from "./approche-ecrite";
 import { TAG_A_TRAITER } from "./reponses-inscrit";
 
 /**
@@ -527,11 +527,73 @@ export function expediteurDuPilote(o: {
   return o.profil?.metier?.trim() ? { profil: o.profil, agencyName: o.agencyName, city: o.city } : null;
 }
 
+/**
+ * ─────────────────────────────────────────────────────────────────────
+ * L'ADRESSE GÉNÉRIQUE NE SE TRAITE PAS COMME UNE PERSONNE (12/12/2026).
+ *
+ * Mesuré en production le 09/12 : la plupart des emails que le pilote trouve
+ * sont ceux que l'entreprise PUBLIE — contact@, info@, service client. Notre
+ * premier message posait la question de fond (« est-ce un sujet chez vous ? »)
+ * à une boîte qu'une personne d'accueil trie : elle ne sait pas répondre, et la
+ * question n'atteint jamais celui qui le pourrait.
+ *
+ * Méthode reprise de *Predictable Revenue* (A. Ross, 2011 — niveau de preuve
+ * « praticien », jamais mesurée chez nous) : à une adresse générique, on ne
+ * demande qu'une chose, QUI est la bonne personne. Son « mail de rupture » à
+ * J+14 n'est PAS repris : il contredit `lib/raison-neuve.ts` (on ne relance pas
+ * sur un prétexte). Ses taux de réponse annoncés ne sont cités nulle part.
+ *
+ * La réponse (un prénom, une adresse) remonte à l'humain comme toute réponse
+ * que le classement sans modèle ne sait pas traiter : on n'écrit pas à un nom
+ * qu'une machine a lu de travers.
+ *
+ * Le discriminant est le PREMIER segment de l'adresse (avant . - _) : une
+ * adresse inconnue reste traitée comme nominative — l'erreur coûte un message
+ * moins bien tourné, jamais un message trompeur.
+ * ─────────────────────────────────────────────────────────────────────
+ */
+const SEGMENTS_GENERIQUES = new Set([
+  "contact", "contacts", "info", "infos", "information", "informations", "accueil", "hello", "bonjour",
+  "serviceclient", "serviceclients", "service", "clients", "client", "commercial", "commerciale", "ventes", "vente",
+  "secretariat", "administration", "direction", "office", "reception", "marketing", "communication", "agence",
+]);
+
+export function adresseGenerique(email: string | undefined): boolean {
+  const local = (email ?? "").trim().toLowerCase().split("@")[0] ?? "";
+  const premier = local.split(/[._-]/)[0] ?? "";
+  return Boolean(premier) && SEGMENTS_GENERIQUES.has(premier);
+}
+
+/** Le message d'aiguillage : une seule demande, la bonne personne. */
+export function messageAiguillage(p: Prospect, inscrit: ExpediteurInscrit): { subject: string; body: string } {
+  const a = approcheInscrit(inscrit.profil);
+  const metier = inscrit.profil?.metier.trim() ?? "";
+  const phrase = a.phraseCritere.charAt(0).toUpperCase() + a.phraseCritere.slice(1);
+  return {
+    subject: `${p.company} — à qui m'adresser ?`,
+    body: [
+      "Bonjour,",
+      "",
+      "Je vous écris à cette adresse faute de savoir à qui m'adresser ; ce sera court.",
+      "",
+      `${phrase}${metier ? `, et ma question porte sur ${metier}` : ""}.`,
+      "",
+      "Pouvez-vous me dire qui, chez vous, suit ce sujet ? Un prénom et une adresse suffisent : je lui écrirai directement.",
+      "",
+      "Merci d'avance.",
+      "",
+      DIVULGATION_ECRITE,
+    ].join("\n"),
+  };
+}
+
 export function premierMessage(
   p: Prospect,
   s: { accountId?: string; closerName?: string; agencyName?: string; bookingUrl?: string },
   inscrit: ExpediteurInscrit | null
 ): { subject: string; body: string } {
+  // Sans profil (maître sans « ce que tu vends »), aucun sujet à nommer : on garde le message d'origine.
+  if (inscrit && adresseGenerique(p.email)) return messageAiguillage(p, inscrit);
   return {
     subject: emailSubject(p, s.accountId, inscrit),
     body: [
