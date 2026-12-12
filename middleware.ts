@@ -62,6 +62,8 @@ const INTERNAL = [
   "/api/import/sheet",
   // Lecture du site de l'inscrit : elle sort des requêtes depuis notre serveur.
   "/api/onboarding/site",
+  // Lecture des sites que vise le pilote d'un compte client : sortie réseau.
+  "/api/pages-site",
   "/api/track/stats",
   "/api/track/contacted",
   "/api/crm/patch",

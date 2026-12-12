@@ -16,7 +16,7 @@ import { envoiAutorise, gabaritEmail } from "@/lib/validation-client";
 import { corpsEnvoiPilote, envoiDepuisReponse, passagePilote, type PortesPilote, type RecuDeLecture } from "@/lib/pilote-executeur";
 import {
   CYCLE_MS, ETAT_AUTOPILOTE_VIDE, REGLAGES_AUTOPILOTE_DEFAUT,
-  expediteurDuPilote, journaliser,
+  expediteurDuPilote, journaliser, lectureSitesAutorisee,
   type EntreeJournal, type Envoi, type EtatAutopilote,
 } from "@/lib/autopilote-inscrit";
 
@@ -130,6 +130,18 @@ function portesNavigateur(inscrit: () => ReturnType<typeof expediteurDuPilote>):
     },
     agenda: sonAgenda,
     fetch: (u, i) => fetch(u, i),
+    // La lecture des sites de ses cibles passe par notre serveur (CORS) : seulement
+    // sur l'accord explicite du compte (`lectureSitesAutorisee`, /autopilote).
+    ...(lectureSitesAutorisee(etatCourant().reglages)
+      ? {
+          lirePagesSite: async (url: string) => {
+            const res = await fetch("/api/pages-site", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+            const json = (await res.json().catch(() => ({}))) as { pages?: { url: string; html: string }[]; error?: string };
+            if (!res.ok || !Array.isArray(json.pages)) throw new Error(json.error ?? `Site illisible (HTTP ${res.status}).`);
+            return json.pages;
+          },
+        }
+      : {}),
   };
 }
 

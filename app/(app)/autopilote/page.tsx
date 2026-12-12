@@ -417,6 +417,17 @@ export default function AutopilotePage() {
           <label htmlFor="imap-ap" className="text-sm font-semibold text-paper">Serveur de lecture (IMAP) — seulement si ALPHA te le demande</label>
           <input id="imap-ap" className="input mt-2 w-full" placeholder="imap.ton-hebergeur.fr" value={reglages.imapHost ?? ""} onChange={(e) => regler({ imapHost: e.target.value.trim() || undefined })} />
         </div>
+        {/* ⚠ L'accord de lecture des sites (`/api/pages-site`) : éteint par défaut,
+            et la phrase dit exactement ce qui passe par notre serveur. */}
+        <label className="panel flex cursor-pointer items-start gap-3 rounded-lg p-3">
+          <input type="checkbox" className="mt-1" checked={reglages.lectureSitesServeur === true} onChange={(e) => regler({ lectureSitesServeur: e.target.checked })} />
+          <span className="text-[13px] text-paper-dim">
+            <span className="font-semibold text-paper">Laisser ALPHA lire les sites de tes cibles pour y trouver leur email publié.</span>{" "}
+            Un navigateur ne peut pas lire le site d&apos;une autre entreprise : la lecture passe par notre serveur, qui voit alors
+            l&apos;adresse du site visé, le temps de la lire. Rien n&apos;est gardé. Sans cet accord, ALPHA ne trouve les emails
+            qu&apos;avec ta clé Dropcontact.
+          </span>
+        </label>
       </section>
 
       {/* LE CLOSING — ce qui permet à ALPHA de conclure seul (`closingPret`). */}

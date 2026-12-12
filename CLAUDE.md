@@ -448,6 +448,15 @@ rendez-vous + invitation `.ics` → relance seulement avec une raison neuve.
 - **Aiguillage (12/12/2026)** : à une adresse générique (`adresseGenerique`), le premier message ne
   demande que la bonne personne (*Predictable Revenue*, au Cerveau avec ses réserves) ; l'accord du
   client couvre les deux messages.
+- **⚠⚠ LA LECTURE DES SITES POUR UN COMPTE CLIENT (12/12/2026, « concentre-toi sur le compte client,
+  ajoute la lecture des sites si tu bloques »)** — `app/api/pages-site` · `lectureSitesAutorisee` ·
+  `tests/pages-site.test.ts`. Un compte client ne trouvait d'email que par Dropcontact (sa clé, payante) ;
+  le maître lit les sites. Le navigateur ne peut pas lire un site tiers (CORS) : la route TRANSPORTE les
+  pages (session exigée, même hôte, SSRF, tronqué), le tri reste dans le navigateur (mêmes fonctions).
+  **Exception CONSENTIE à la décision du 21/10** : notre serveur voit le domaine visé le temps d'une
+  requête, rien n'est gardé ; réglage `lectureSitesServeur`, ÉTEINT par défaut, la phrase le dit.
+- **ALPHA VOICE : sur devis, sur demande (12/12/2026)** — `surDevis` (`lib/agents-alpha.ts`), dit sur la
+  vitrine et sur l'écran de refus. Jamais en libre-service.
 - **Compte maître** : son autopilote SERVEUR (`/api/autopilote`, Pilote) existe déjà ;
   l'écran le prévient de ne pas lancer les deux sur les mêmes fiches.
   · **⚠⚠ ALPHA VEND ALPHA (29/10/2026)** : sur le maître, l'expéditeur inscrit est

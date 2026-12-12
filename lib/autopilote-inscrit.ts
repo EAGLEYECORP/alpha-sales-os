@@ -83,6 +83,18 @@ export interface ReglagesAutopilote {
    * exact — `lib/validation-client.ts`. Absent sur le maître : notre marque.
    */
   accordsClient?: AccordsClient;
+  /**
+   * ⚠ L'accord du compte pour que la lecture des sites de ses cibles passe par
+   * NOTRE serveur (`/api/pages-site`, 12/12/2026). Éteint par défaut : la
+   * décision du 21/10 (« la cible d'un inscrit ne passe pas par chez nous »)
+   * reste la règle, et ce réglage en est l'exception CONSENTIE, jamais implicite.
+   */
+  lectureSitesServeur?: boolean;
+}
+
+/** Le navigateur ne lit les sites que sur accord explicite — une seule définition. */
+export function lectureSitesAutorisee(r: Pick<ReglagesAutopilote, "lectureSitesServeur">): boolean {
+  return r.lectureSitesServeur === true;
 }
 
 export const REGLAGES_AUTOPILOTE_DEFAUT: ReglagesAutopilote = {

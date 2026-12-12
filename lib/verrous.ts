@@ -159,7 +159,7 @@ export const ALTERNATIVE_GRATUITE: Record<string, { texte: string; href: string;
   },
   "alpha-voice": {
     texte:
-      "La liste d'appels du matin est gratuite : c'est toi qui composes, depuis ton téléphone, avec le script et les objections sous les yeux. Ce qui se paie, c'est le robot qui compose à ta place.",
+      "La liste d'appels du matin est gratuite : c'est toi qui composes, depuis ton téléphone, avec le script et les objections sous les yeux. Ce qui se paie, c'est le robot qui compose à ta place : il s'installe sur devis, sur demande.",
     href: "/appels",
     lien: "Ouvrir ma liste d'appels",
   },

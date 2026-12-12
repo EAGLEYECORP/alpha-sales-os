@@ -72,6 +72,9 @@ export const CHEMIN_PAR_API: Record<string, string> = {
    * hors `API_QUI_DEPENSENT`.
    */
   "/api/onboarding": "/settings",
+  // Pages publiques des sites que vise le pilote d'un compte client (accord
+  // explicite du compte, `lectureSitesServeur`). Même porte que le pilote.
+  "/api/pages-site": "/autopilote",
   // File de propositions : c'est du pilotage du pipe, donc du CRM.
   "/api/propositions": "/pipeline",
 

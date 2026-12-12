@@ -110,3 +110,11 @@ test("typographie : jamais un deux-points seul en début de ligne", () => {
     }
   }
 });
+
+test("ALPHA VOICE se vend sur devis, sur demande — et la vitrine le dit sous son nom", async () => {
+  const { libelleDisponibilite } = await import("../lib/agents-alpha");
+  const voice = AGENTS_ALPHA.find((a) => a.nom === "ALPHA VOICE");
+  assert.ok(voice?.surDevis, "ALPHA VOICE n'est plus marqué sur devis");
+  assert.match(libelleDisponibilite(voice!), /sur devis, sur demande/);
+  assert.ok(AGENTS_ALPHA.filter((a) => a.surDevis).every((a) => a.disponibilite === "chez-vous"), "un agent sur devis ne s'annonce pas en libre-service en ligne");
+});

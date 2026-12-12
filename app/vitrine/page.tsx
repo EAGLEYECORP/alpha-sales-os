@@ -14,7 +14,7 @@ import {
   PRIX_PUBLICS,
   SOCLE_GRATUIT,
 } from "@/lib/public-catalogue";
-import { AGENTS_ALPHA, LIBELLE_CAMP, LIBELLE_DISPONIBILITE, REGLE_DES_AGENTS } from "@/lib/agents-alpha";
+import { AGENTS_ALPHA, LIBELLE_CAMP, REGLE_DES_AGENTS, libelleDisponibilite } from "@/lib/agents-alpha";
 import { HeroVideo } from "@/components/vitrine/hero-video";
 import { MissionSection } from "@/components/vitrine/mission-section";
 import { EstimationPublique } from "@/components/vitrine/estimation-publique";
@@ -477,7 +477,7 @@ export default function VitrinePage() {
                   <span style={{ color: MUTED }}>{a.interdit}</span>
                 </p>
                 <p className="mt-4 text-[12px] uppercase tracking-[0.12em]" style={{ color: MUTED }}>
-                  {LIBELLE_DISPONIBILITE[a.disponibilite]}
+                  {libelleDisponibilite(a)}
                 </p>
               </div>
             ))}

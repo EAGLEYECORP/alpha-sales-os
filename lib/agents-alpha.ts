@@ -66,6 +66,17 @@ export interface AgentAlpha {
   /** Le fichier qui applique `interdit`. */
   preuve: string;
   disponibilite: DisponibiliteAgent;
+  /**
+   * Vendu sur devis, à la demande — jamais en libre-service (12/12/2026, décision
+   * de Zakaria pour ALPHA VOICE : chaque installation téléphonique se chiffre à
+   * part, numéro, volume et script compris). Le libellé de disponibilité le dit.
+   */
+  surDevis?: true;
+}
+
+/** Ce que la vitrine écrit sous un agent : sa disponibilité, et « sur devis » s'il l'est. */
+export function libelleDisponibilite(a: Pick<AgentAlpha, "disponibilite" | "surDevis">): string {
+  return a.surDevis ? `${LIBELLE_DISPONIBILITE[a.disponibilite]} · sur devis, sur demande` : LIBELLE_DISPONIBILITE[a.disponibilite];
 }
 
 /** La règle qui organise les camps — la phrase d'accroche du 20/10/2026. */
@@ -106,6 +117,7 @@ export const AGENTS_ALPHA: readonly AgentAlpha[] = [
       "Taire qu'il est une IA, improviser, appeler hors des fenêtres horaires ou au-delà du plafond légal. Sa première phrase est dite par le code.",
     preuve: "lib/voice-script.ts",
     disponibilite: "chez-vous",
+    surDevis: true,
   },
   {
     nom: "ALPHA CAMPAGNES",
