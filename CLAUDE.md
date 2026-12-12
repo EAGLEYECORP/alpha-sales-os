@@ -439,6 +439,15 @@ rendez-vous + invitation `.ics` → relance seulement avec une raison neuve.
     écrite — une conversation déjà ouverte continue. ⚠ Isolation et PAC relèvent de la rénovation
     énergétique : LEUR démarchage téléphonique des particuliers est interdit (loi n° 2020-901) — on ne
     leur vend jamais ALPHA VOICE pour appeler des particuliers sur ce sujet.
+- **⚠⚠ LE DOSSIER DU RENDEZ-VOUS (12/12/2026, « l'humain n'a plus qu'à prendre l'appel »)** —
+  `lib/dossier-rdv.ts` · `components/meetings/dossier-rdv.tsx` (sous chaque RDV de `/meetings`) ·
+  `tests/dossier-rdv.test.ts`. Compile ce que la fiche PROUVE (registre, site lu, SIREN, activité), la
+  conversation dans l'ordre (qui a parlé), ses questions ÉCRITES en tête, et ce qu'on IGNORE (nom,
+  numéro, budget) — rien de deviné. Interne : jamais dans l'invitation. ALPHA LIVE prend le relais
+  pendant l'appel. **Non vu au rendu.**
+- **Aiguillage (12/12/2026)** : à une adresse générique (`adresseGenerique`), le premier message ne
+  demande que la bonne personne (*Predictable Revenue*, au Cerveau avec ses réserves) ; l'accord du
+  client couvre les deux messages.
 - **Compte maître** : son autopilote SERVEUR (`/api/autopilote`, Pilote) existe déjà ;
   l'écran le prévient de ne pas lancer les deux sur les mêmes fiches.
   · **⚠⚠ ALPHA VEND ALPHA (29/10/2026)** : sur le maître, l'expéditeur inscrit est

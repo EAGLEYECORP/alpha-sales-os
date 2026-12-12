@@ -9,6 +9,7 @@ import { cn, dateTimeFr, daysAhead, isOverdue, relativeFr, uid } from "@/lib/uti
 import { Modal } from "@/components/ui/modal";
 import { CalendarSync } from "@/components/meetings/calendar-sync";
 import { AlphaLiveButton } from "@/components/live/alpha-live";
+import { DossierRdvPanel } from "@/components/meetings/dossier-rdv";
 import { PageHeader } from "@/components/ui/page-header";
 
 const KIND_LABEL: Record<MeetingKind, string> = {
@@ -142,6 +143,7 @@ export default function MeetingsPage() {
                   <Trash2 size={14} />
                 </button>
               </div>
+              {p && <DossierRdvPanel meeting={m} prospect={p} />}
             </div>
           );
         })}
