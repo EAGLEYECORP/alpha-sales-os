@@ -36,6 +36,8 @@ export const CHEMIN_PAR_API: Record<string, string> = {
    */
   "/api/apporteur/attribution": "/compte",
   "/api/health": "/",
+  // Compteur de visites : public (`PUBLIC_PREFIXES`), ne lit rien. `lib/visites.ts`.
+  "/api/visite": "/",
   // Le catalogue sert le chiffrage et l'offre : accessible à tout compte,
   // sinon un client ne peut pas voir ce qu'il pourrait acheter en plus.
   "/api/catalogue": "/compte",

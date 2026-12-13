@@ -16,6 +16,7 @@ import {
 } from "@/lib/public-catalogue";
 import { AGENTS_ALPHA, LIBELLE_CAMP, REGLE_DES_AGENTS, libelleDisponibilite } from "@/lib/agents-alpha";
 import { HeroVideo } from "@/components/vitrine/hero-video";
+import { CompteurVisite } from "@/components/compteur-visite";
 import { MissionSection } from "@/components/vitrine/mission-section";
 import { EstimationPublique } from "@/components/vitrine/estimation-publique";
 
@@ -73,6 +74,7 @@ export default function VitrinePage() {
 
   return (
     <div id="top" style={{ background: CREAM, color: INK }} className="min-h-screen antialiased">
+      <CompteurVisite etape="vitrine" />
       {/* ── Navigation ── */}
       <header className="sticky top-0 z-10 border-b backdrop-blur-md" style={{ borderColor: LINE, background: `${CREAM}E6` }}>
         <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 sm:px-6 sm:py-4">

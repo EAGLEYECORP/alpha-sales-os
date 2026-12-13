@@ -133,7 +133,10 @@ test("chemins publics — aucune route de DONNÉES n'y figure par erreur", () =>
     if (!p.startsWith("/api/")) continue;
     if (porteurDeCle.has(p)) continue;
     assert.ok(
-      ["/api/track/open", "/api/track/click", "/api/health", "/api/gate"].includes(p),
+      // `/api/visite` : le compteur de visites, public par NATURE (un visiteur
+      // n'a pas de session). Il ne lit RIEN et n'écrit qu'un compteur ; ce
+      // qu'il peut recevoir est fermé par `tests/visites.test.ts`.
+      ["/api/track/open", "/api/track/click", "/api/health", "/api/gate", "/api/visite"].includes(p),
       `${p} est public sans porter de clé — est-ce voulu ?`
     );
   }

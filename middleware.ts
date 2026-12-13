@@ -129,6 +129,10 @@ const PUBLIC_PREFIXES = [
   // secret d'en-tête + l'id de l'expéditeur. Fail-closed sans secret (404).
   "/api/telegram",
   "/api/health",
+  // Le compteur de visites (`lib/visites.ts`) : appelé par un VISITEUR sans
+  // session. Il ne reçoit qu'une étape et une source, n'écrit qu'un compteur,
+  // et a son propre budget par connexion.
+  "/api/visite",
   "/gate",
   "/api/gate",
   // Vitrine publique : c'est une page de VENTE, elle doit être lisible sans

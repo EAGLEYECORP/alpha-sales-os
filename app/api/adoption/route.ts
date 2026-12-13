@@ -4,6 +4,7 @@ import { getTenant } from "@/lib/tenant";
 import { estMaitre } from "@/lib/entitlements";
 import { lireAdoption } from "@/lib/adoption";
 import { lireComptesCrees } from "@/lib/comptes-crees";
+import { lireVisites } from "@/lib/visites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,5 +49,8 @@ export async function GET(req: NextRequest) {
     exclure: (process.env.OWNER_EMAILS ?? "").split(","),
   });
 
-  return NextResponse.json(adoption, { headers: { "Cache-Control": "no-store" } });
+  // Les visites (`lib/visites.ts`, migration 021) : des compteurs, jamais un visiteur.
+  const visites = await lireVisites(db ? (nom, args) => db.rpc(nom, args) : null, new Date());
+
+  return NextResponse.json({ ...adoption, visites }, { headers: { "Cache-Control": "no-store" } });
 }

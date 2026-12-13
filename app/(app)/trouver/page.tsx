@@ -11,6 +11,7 @@ import { nomenclaturePerimee } from "@/lib/registre-entreprises";
 import { lireLot } from "@/lib/signaux-publics";
 import { sirenDeLaFiche } from "@/lib/siren";
 import { projeterImport, readStorageHealth } from "@/lib/storage-health";
+import { CompteurVisite, compterVisite } from "@/components/compteur-visite";
 import {
   LIBELLE_ECART, PAR_PAGE, chercherEntreprises, croiserAnnonces, entrepriseVersProspect, lireZone,
   type Croisement, type LectureRegistre, type MotifEcart, type TailleCible,
@@ -121,6 +122,7 @@ export default function TrouverPage() {
 
   function importer() {
     const { added, updated } = importProspects(fiches);
+    if (added + updated > 0) compterVisite("import");
     setImportees((s) => new Set([...s, ...aImporter.map((x) => x.entreprise.siren)]));
     // Le « ✓ » ne se pose que si quelque chose a été écrit (même règle que l'import CRM).
     setBilan(added + updated > 0 ? `✓ ${added} ajoutée${added > 1 ? "s" : ""}${updated ? `, ${updated} complétée${updated > 1 ? "s" : ""}` : ""} dans ton CRM` : "Rien n'a été écrit.");
@@ -128,6 +130,7 @@ export default function TrouverPage() {
 
   return (
     <div className="page">
+      <CompteurVisite etape="trouver" />
       <PageHeader
         eyebrow="ALPHA SCOUT"
         icon={<Search size={22} className="text-bronze-400" />}

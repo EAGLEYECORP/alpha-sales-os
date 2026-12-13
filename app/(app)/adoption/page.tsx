@@ -5,6 +5,8 @@ import { RefreshCw } from "lucide-react";
 import type { Adoption } from "@/lib/adoption";
 import { PageHeader } from "@/components/ui/page-header";
 import { TableauAdoption } from "@/components/adoption/tableau-adoption";
+import { EntonnoirVisites } from "@/components/adoption/parcours-visites";
+import type { VisitesLues } from "@/lib/visites";
 
 /**
  * ─────────────────────────────────────────────────────────────────────
@@ -20,7 +22,7 @@ import { TableauAdoption } from "@/components/adoption/tableau-adoption";
  * ─────────────────────────────────────────────────────────────────────
  */
 export default function AdoptionPage() {
-  const [adoption, setAdoption] = useState<Adoption | null>(null);
+  const [adoption, setAdoption] = useState<(Adoption & { visites?: VisitesLues | null }) | null>(null);
   const [chargement, setChargement] = useState(true);
   const [lueA, setLueA] = useState<Date>(() => new Date());
 
@@ -30,7 +32,7 @@ export default function AdoptionPage() {
       .then((r) => (r.ok ? r.json() : null))
       // Un échec rend `null` — « je n'ai pas regardé » —, jamais un objet vide
       // qui se lirait « personne ».
-      .then((j: Adoption | null) => setAdoption(j))
+      .then((j: (Adoption & { visites?: VisitesLues | null }) | null) => setAdoption(j))
       .catch(() => setAdoption(null))
       .finally(() => {
         setLueA(new Date());
@@ -52,6 +54,7 @@ export default function AdoptionPage() {
           </button>
         }
       />
+      <EntonnoirVisites visites={adoption?.visites} />
       <TableauAdoption adoption={adoption} maintenant={lueA} />
     </div>
   );

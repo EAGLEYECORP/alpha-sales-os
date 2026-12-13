@@ -2565,8 +2565,15 @@ son email — **6 comptes en tout, aucun depuis le 13/10**. Décision de Zakaria
     visiteur **sous budget** (`PAR_VISITEUR` = 5/h par connexion, `TOUS_VISITEURS` = 200/h par instance,
     `lib/lecture-site.ts`) ; au-delà 429 AVANT toute requête. Elle ne rend que des champs lus, jamais le
     HTML. Un inscrit n'a pas de budget. Les deux règles prouvées par mutation.
-  · **On ne mesure toujours pas les VISITEURS** (aucune télémétrie, par décision) : on ne saura pas si
-    cette porte convertit mieux. Compter les visites se DÉCIDE.
+  · **✅ LES VISITES SE COMPTENT (13/12/2026, « go compter les visites »)** — `lib/visites.ts` ·
+    `app/api/visite` · `components/compteur-visite.tsx` · migration 021 · `tests/visites.test.ts`. Un
+    compteur par (jour, étape, source) : étapes `vitrine` → `essai` → `site-lu` → `trouver` → `import`,
+    source réduite à linkedin / google / autre / direct. **Ni IP, ni cookie, ni identifiant, ni adresse de
+    page, ni rien de tapé** — la route n'accepte qu'EXACTEMENT `{ e, s }`, la table n'a que quatre colonnes
+    et ses contraintes ferment les mêmes listes (deux portes). DNT / GPC respectés. Une fois par onglet :
+    des VISITES, pas des personnes, et nos passages comptent. Lu sur `/adoption` (maître seul). La
+    politique de confidentialité (`site/`, publiée à la main) le dit. La promesse « le serveur ne voit rien
+    de ce qu'un compte FAIT » tient : « a importé » se compte, quoi et combien non.
 
 **Notre compte** : `OWNER_EMAILS` (+ `NEXT_PUBLIC_OWNER_EMAILS`, même liste) =
 `contact@eagleyecorp.fr,eagleyecorp.ad@gmail.com`. `estMaitre()` lit l'email du

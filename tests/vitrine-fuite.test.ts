@@ -953,8 +953,14 @@ test("⚠⚠ la porte d'essai ne demande RIEN et mène à une page ouverte au vi
   assert.equal(bouton?.[1], "LIEN_ESSAI", "le bouton du bandeau doit être l'essai, pas un rendez-vous");
 });
 
-test("vitrine — la carte d'essai n'appelle aucune API : elle ne collecte rien", () => {
-  assert.doesNotMatch(vitrine, /fetch\((["'`])\/api\//, "la vitrine ne doit appeler AUCUNE API");
+test("vitrine — aucun appel d'API dans la page : le seul envoi est le compteur de visites", () => {
+  /**
+   * Depuis le 13/12/2026 la vitrine compte son ouverture (`CompteurVisite`,
+   * `lib/visites.ts`) : une étape et une source, rien d'autre — et c'est
+   * `tests/visites.test.ts` qui le prouve. La page elle-même n'appelle rien.
+   */
+  assert.doesNotMatch(vitrine, /fetch\((["'`])\/api\//, "la vitrine ne doit appeler AUCUNE API elle-même");
+  assert.match(vitrine, /<CompteurVisite etape="vitrine" \/>/);
 });
 
 test("⚠ le bloc vidéo MÈNE quelque part — et sans trahir le clic", () => {

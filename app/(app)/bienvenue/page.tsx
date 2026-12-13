@@ -11,6 +11,7 @@ import { nettoyerProfil, PROFIL_VIDE } from "@/lib/profil-operateur";
 import { etapesDeConfiguration, patchReglages, type EtapeConfig, type IdEtape } from "@/lib/bienvenue";
 import type { LectureSite, PropositionConfig } from "@/lib/lecture-site";
 import { cn } from "@/lib/utils";
+import { CompteurVisite, compterVisite } from "@/components/compteur-visite";
 
 /**
  * ─────────────────────────────────────────────────────────────────────
@@ -135,6 +136,7 @@ export default function BienvenuePage() {
         return;
       }
       const p = json.proposition;
+      compterVisite("site-lu");
       setLecture(json.lecture);
       setProposition(p);
       setNom(p.agencyName);
@@ -201,6 +203,7 @@ export default function BienvenuePage() {
 
   return (
     <div className="page mx-auto max-w-2xl">
+      <CompteurVisite etape="essai" />
       <PageHeader
         eyebrow="Bienvenue"
         title="Donne ton site. Alpha se configure devant toi."
