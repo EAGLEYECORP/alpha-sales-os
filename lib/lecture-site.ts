@@ -633,3 +633,13 @@ export function propositionDepuisLecture(l: LectureSite): PropositionConfig {
     dirigeant: l.dirigeant?.valeur ?? "",
   };
 }
+
+/**
+ * Budget de lecture d'un VISITEUR sans compte (`/api/onboarding/site`,
+ * 13/12/2026). Ici et pas dans la route : Next refuse qu'une route exporte
+ * autre chose que ses gestionnaires, et le test doit lire la même valeur.
+ */
+/** Lectures par heure et par connexion. */
+export const PAR_VISITEUR = 5;
+/** Lectures anonymes par heure et par instance, toutes connexions confondues. */
+export const TOUS_VISITEURS = 200;

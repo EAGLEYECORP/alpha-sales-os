@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { lireSite, pagesUtiles, propositionDepuisLecture, type PageLue } from "../lib/lecture-site";
 import { POST } from "../app/api/onboarding/site/route";
+import { PAR_VISITEUR } from "../lib/lecture-site";
 import { NextRequest } from "next/server";
 
 /**
@@ -249,25 +250,40 @@ function jeton(sub: string, email: string): string {
 }
 
 test(
-  "⚠⚠ sans compte, la route REFUSE avant toute requête — notre IP n'est pas un aspirateur public",
+  "⚠⚠ sans compte, la route LIT sous budget — puis refuse AVANT toute requête",
   avecEnv(COMPTES, async () => {
     /**
-     * Son chemin métier (`/settings`) est commun, donc ouvert à toute requête
-     * par le middleware. C'est la route qui doit poser la question — et la
-     * poser AVANT de sortir sur le réseau.
+     * 13/12/2026 : rouverte au visiteur (l'app s'ouvre sans compte, et le
+     * post LinkedIn envoie sur `/bienvenue`). Ce qui reste vrai : au-delà du
+     * budget, la route refuse AVANT de sortir sur le réseau — notre IP n'est
+     * pas un aspirateur public.
      */
     const appels: string[] = [];
     const restaurer = avecReseau({ [`${BASE}/`]: ACCUEIL }, appels);
+    const anonyme = (ip: string) => {
+      const r = requete("menuiserie-demo.test");
+      r.headers.set("x-forwarded-for", ip);
+      return r;
+    };
     try {
-      const res = await POST(requete("menuiserie-demo.test"));
-      assert.equal(res.status, 401);
-      assert.deepEqual(appels, [], "une requête anonyme a fait sortir notre serveur");
+      for (let i = 0; i < PAR_VISITEUR; i++) {
+        assert.equal((await POST(anonyme("198.51.100.7"))).status, 200, `lecture ${i + 1} refusée`);
+      }
+      const avant = appels.length;
+      const refus = await POST(anonyme("198.51.100.7"));
+      assert.equal(refus.status, 429);
+      assert.equal(appels.length, avant, "une lecture hors budget a fait sortir notre serveur");
 
-      // Contre-test : un inscrit connecté passe.
-      const ok = await POST(
-        requete("menuiserie-demo.test", `alpha-jwt=${jeton("11111111-1111-4111-8111-111111111111", "client@exemple.fr")}`)
+      // Une autre connexion garde son budget : le refus ne s'étend pas à tous.
+      assert.equal((await POST(anonyme("198.51.100.8"))).status, 200);
+
+      // Un inscrit connecté n'a pas de budget, même depuis la connexion épuisée.
+      const ok = requete(
+        "menuiserie-demo.test",
+        `alpha-jwt=${jeton("11111111-1111-4111-8111-111111111111", "client@exemple.fr")}`
       );
-      assert.equal(ok.status, 200);
+      ok.headers.set("x-forwarded-for", "198.51.100.7");
+      assert.equal((await POST(ok)).status, 200);
     } finally {
       restaurer();
     }

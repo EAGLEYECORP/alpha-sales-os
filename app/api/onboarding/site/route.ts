@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resoudreDroits } from "@/lib/entitlements";
+import { creerLimiteur } from "@/lib/limiteur";
+import { callerKey } from "@/lib/rate-limit";
 import { fetchSitePage, safePublicUrl, type PageBrute } from "@/lib/site-fetch";
-import { lireSite, pagesUtiles, propositionDepuisLecture, type Registre } from "@/lib/lecture-site";
+import { lireSite, pagesUtiles, propositionDepuisLecture, PAR_VISITEUR, TOUS_VISITEURS, type Registre } from "@/lib/lecture-site";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,8 +36,25 @@ export const dynamic = "force-dynamic";
  * frappe, notre bande passante, sans compte ni limite. C'est exactement ce
  * que le freemium refuse d'offrir à un inconnu. Un inscrit (ou notre poste
  * en mode solo) passe ; une requête anonyme reçoit 401.
+ *
+ * ⚠⚠ ROUVERTE AU VISITEUR, SOUS BUDGET (13/12/2026). Depuis le 27/10 l'app
+ * s'ouvre sans compte, et le post LinkedIn du 28/11 envoie sur `/bienvenue`.
+ * Vu au rendu : le visiteur collait son site et lisait « Connecte-toi
+ * d'abord » — sans lien pour le faire. Le premier geste du produit était une
+ * impasse pour TOUS ceux qui arrivaient de la publicité.
+ * Ce que le 401 protégeait reste protégé autrement :
+ *  · un budget par connexion (`PAR_VISITEUR` lectures par heure) et un budget
+ *    global des anonymes par instance (`TOUS_VISITEURS`) — au-delà, 429 ;
+ *  · la route ne rend que des CHAMPS lus (nom, ville, SIREN…), jamais le HTML :
+ *    elle ne vaut rien comme relais pour lire un site à notre place ;
+ *  · le garde-fou SSRF et la borne « même hôte, quatre pages » sont inchangés.
+ * Un inscrit connecté n'a aucun budget, comme avant.
  * ─────────────────────────────────────────────────────────────────────
  */
+
+const HEURE = 60 * 60_000;
+const parConnexion = creerLimiteur({ fenetreMs: HEURE });
+const global = creerLimiteur({ fenetreMs: HEURE });
 
 /**
  * Le registre national (API publique, sans clé) — pour la raison sociale et
@@ -65,10 +84,19 @@ async function lireRegistre(siren: string): Promise<Registre | null> {
 export async function POST(req: NextRequest) {
   const droits = await resoudreDroits(req);
   if (!droits.tenantId && !droits.solo) {
-    return NextResponse.json(
-      { error: "Connecte-toi d'abord : la lecture de site est réservée aux comptes.", code: "sans-session" },
-      { status: 401 }
-    );
+    // ⚠ La connexion d'abord, et le `||` court-circuite : une connexion déjà
+    // refusée ne consomme pas le budget global — sinon une seule IP qui
+    // insiste l'épuiserait pour tous les autres visiteurs.
+    const depasse = parConnexion.bump(callerKey(req.headers), PAR_VISITEUR) || global.bump("tous", TOUS_VISITEURS);
+    if (depasse) {
+      return NextResponse.json(
+        {
+          error: "Trop de lectures depuis cette connexion. Réessaie dans une heure, ou remplis à la main — ça marche aussi bien.",
+          code: "budget-visiteur",
+        },
+        { status: 429 }
+      );
+    }
   }
 
   let url = "";

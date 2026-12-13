@@ -2555,6 +2555,19 @@ son email — **6 comptes en tout, aucun depuis le 13/10**. Décision de Zakaria
   non) : il apparaît sans redéploiement. **✅ ACTIVÉ ET TESTÉ EN VRAI le 30/10/2026** (relu dans
   Supabase : `external_google_enabled = true`) — `docs/CONNEXION-GOOGLE.md`.
 
+- **⚠⚠ ET LA VITRINE DEMANDAIT ENCORE UN EMAIL (13/12/2026)** — mesuré en base : 4 comptes hors les
+  nôtres, **aucun depuis le 13/10**, zéro par Google. La carte d'essai pré-remplissait une inscription
+  que l'app n'exige plus, et le bouton du bandeau (seule action visible sur mobile) était « Demander un
+  cadrage ». Toutes les portes mènent désormais à `LIEN_ESSAI` = `/bienvenue`, sans champ, plus
+  `/trouver` ; `tests/vitrine-fuite.test.ts` exige une page ouverte au visiteur (`pageOuverteAuVisiteur`).
+  · **Le lien du post LinkedIn du 28/11 (`/bienvenue`) était une IMPASSE** (vu au rendu) : le visiteur
+    collait son site et lisait « Connecte-toi d'abord », sans lien. `/api/onboarding/site` est rouverte au
+    visiteur **sous budget** (`PAR_VISITEUR` = 5/h par connexion, `TOUS_VISITEURS` = 200/h par instance,
+    `lib/lecture-site.ts`) ; au-delà 429 AVANT toute requête. Elle ne rend que des champs lus, jamais le
+    HTML. Un inscrit n'a pas de budget. Les deux règles prouvées par mutation.
+  · **On ne mesure toujours pas les VISITEURS** (aucune télémétrie, par décision) : on ne saura pas si
+    cette porte convertit mieux. Compter les visites se DÉCIDE.
+
 **Notre compte** : `OWNER_EMAILS` (+ `NEXT_PUBLIC_OWNER_EMAILS`, même liste) =
 `contact@eagleyecorp.fr,eagleyecorp.ad@gmail.com`. `estMaitre()` lit l'email du
 JETON, jamais un paramètre client, et court-circuite la base — si elle tombe,

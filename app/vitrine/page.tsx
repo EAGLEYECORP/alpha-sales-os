@@ -46,6 +46,8 @@ const ACCENT = "#B85A32";
 const MUTED = "#6B6862";
 const LINE = "#DEDAD1";
 
+const LIEN_ESSAI = "/bienvenue";
+
 export default function VitrinePage() {
   // On ne calcule PLUS de total public : le chiffrage se fait au cadrage.
   // L'ancrage par l'addition ne fonctionne que dans une conversation, pas sur
@@ -64,35 +66,10 @@ export default function VitrinePage() {
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   /**
-   * ─────────────────────────────────────────────────────────────────────
-   * LA CARTE D'ESSAI — et ce qu'elle NE fait pas.
-   *
-   * ⚠ ELLE N'ENREGISTRE RIEN CHEZ NOUS. L'adresse saisie n'est ni stockée, ni
-   * envoyée à une API, ni ajoutée à une liste : elle est passée au formulaire
-   * d'inscription, qui est le SEUL endroit où un compte se crée.
-   *
-   * C'est un choix, pas une simplification. Une adresse captée sur une page
-   * publique est une collecte de données personnelles avec sa propre finalité,
-   * sa base légale, sa durée de conservation et son droit d'effacement — pour
-   * une liste que personne n'exploiterait avant des semaines. On ne crée pas
-   * une obligation RGPD pour un champ de commodité.
-   *
-   * Ce qu'elle règle, en revanche, est réel : sans elle, la personne clique
-   * « Commencer seul », arrive sur un formulaire vide, et RETAPE son adresse.
-   * C'est le moment exact où l'on abandonne.
-   * ─────────────────────────────────────────────────────────────────────
+   * LA PORTE D'ESSAI : `/bienvenue`, ouverte au visiteur sans compte.
+   * ⚠ Ce n'est PLUS un champ email (13/12/2026) : il pré-remplissait une
+   * inscription que l'app n'exige plus. Le compte se propose quand il sert.
    */
-  const [email, setEmail] = useState("");
-  const emailValide = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim());
-  /**
-   * ⚠ `encodeURIComponent`, pas une concaténation. Une adresse contient des
-   * caractères qui ont un sens dans une URL (`+` dans `nom+alpha@…` devient
-   * une espace côté serveur) : sans encodage, l'adresse arrive déformée au
-   * formulaire, et la personne ne comprend pas pourquoi son compte ne marche
-   * pas. Vers `/` — l'application elle-même : c'est là que la porte de
-   * connexion s'ouvre, et c'est ce qui a été demandé (« direct sur Alpha »).
-   */
-  const lienEssai = emailValide ? `/?email=${encodeURIComponent(email.trim())}` : "/";
 
   return (
     <div id="top" style={{ background: CREAM, color: INK }} className="min-h-screen antialiased">
@@ -134,12 +111,19 @@ export default function VitrinePage() {
             >
               eagleyecorp.fr&nbsp;↗
             </a>
+            <a href="#cadrage" className="hidden hover:text-[#191919] sm:inline">Cadrage</a>
+            {/*
+              ⚠ Le bouton du bandeau était « Demander un cadrage » : sur mobile,
+              où les liens sont masqués, c'était la SEULE action visible — un
+              rendez-vous proposé à quelqu'un qui vient d'arriver. Le bouton
+              mène désormais à l'essai sans compte ; le cadrage reste un lien.
+            */}
             <a
-              href="#cadrage"
+              href={LIEN_ESSAI}
               className="rounded-full px-4 py-2 text-[14px] font-medium text-white transition-opacity hover:opacity-90"
               style={{ background: INK }}
             >
-              Demander un cadrage
+              Essayer sans compte
             </a>
           </div>
         </nav>
@@ -172,65 +156,46 @@ export default function VitrinePage() {
             y a un ordre de grandeur d'engagement, et c'est le moins engageant
             qui doit être le plus visible.
           */}
-          <form
-            className="mt-10 max-w-xl rounded-2xl p-6"
-            style={{ background: "#FFFFFF", border: `1px solid ${LINE}` }}
-            onSubmit={(e) => {
-              // La navigation se fait par le lien : le formulaire n'existe que
-              // pour que « Entrée » fonctionne au clavier, ce qui est la moitié
-              // des saisies sur un champ email.
-              e.preventDefault();
-              if (emailValide) window.location.href = lienEssai;
-            }}
-          >
+          {/*
+            ⚠⚠ PLUS AUCUN CHAMP (13/12/2026). La carte demandait un email puis
+            un mot de passe — alors que l'app s'ouvre SANS COMPTE depuis le
+            27/10. Le champ n'était plus qu'une marche de plus devant une porte
+            déjà ouverte. Mesuré en base le même jour : 4 comptes hors les
+            nôtres, aucun depuis le 13/10. On entre d'un clic, sur le geste qui
+            montre le produit (« donne ton site »), et le compte se propose
+            plus tard, quand il sert à quelque chose (retrouver ses fiches
+            ailleurs).
+          */}
+          <div className="mt-10 max-w-xl rounded-2xl p-6" style={{ background: "#FFFFFF", border: `1px solid ${LINE}` }}>
             <p className="font-serif text-[24px] leading-[1.25] tracking-[-0.01em]">
-              Essayez-le maintenant, gratuitement.
+              Essayez-le maintenant, sans compte.
             </p>
             <p className="mt-2 text-[15px] leading-[1.6]" style={{ color: MUTED }}>
-              Votre email, un mot de passe, et vous êtes dans l&apos;outil. Le socle reste gratuit,
-              sans limite de durée et sans carte bancaire.
+              Donnez l&apos;adresse de votre site : Alpha le lit et se règle devant vous. Puis il vous
+              montre les entreprises qui pourraient être vos clients, au registre officiel. Ni email,
+              ni mot de passe, ni carte bancaire.
             </p>
-
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="vous@votre-entreprise.fr"
-                aria-label="Votre adresse email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="min-w-0 flex-1 rounded-full px-5 py-3 text-[15px] outline-none"
-                style={{ border: `1px solid ${LINE}`, background: CREAM, color: INK }}
-              />
               <a
-                href={lienEssai}
-                aria-disabled={!emailValide}
-                onClick={(e) => {
-                  // Sans adresse valide, on n'envoie pas vers un formulaire
-                  // qu'on ne peut pas pré-remplir : on ramène le curseur ici.
-                  if (!emailValide) {
-                    e.preventDefault();
-                    (e.currentTarget.parentElement?.querySelector("input") as HTMLInputElement)?.focus();
-                  }
-                }}
-                className="shrink-0 rounded-full px-6 py-3 text-center text-[15px] font-medium text-white transition-opacity"
-                style={{ background: INK, opacity: emailValide ? 1 : 0.45 }}
+                href={LIEN_ESSAI}
+                className="rounded-full px-6 py-3 text-center text-[15px] font-medium text-white transition-opacity hover:opacity-90"
+                style={{ background: INK }}
               >
                 Essayer maintenant
               </a>
+              <a
+                href="/trouver"
+                className="rounded-full px-6 py-3 text-center text-[15px] font-medium transition-opacity hover:opacity-70"
+                style={{ border: `1px solid ${LINE}`, color: INK }}
+              >
+                Trouver mes clients
+              </a>
             </div>
-
-            {/*
-              ⚠ Ce qu'on fait de l'adresse est dit SOUS le champ, pas dans une
-              politique qu'il faut aller chercher. C'est la question qu'on se
-              pose au moment exact où l'on tape.
-            */}
             <p className="mt-3 text-[13px] leading-[1.5]" style={{ color: MUTED }}>
-              Cette adresse ne part nulle part : elle sert à pré-remplir votre inscription. Aucune
-              liste, aucun email de notre part tant que vous n&apos;avez pas de compte.
+              Tout reste dans votre navigateur. Un compte ne sert qu&apos;à retrouver vos fiches sur un
+              autre appareil — vous le créerez si vous en avez besoin.
             </p>
-          </form>
+          </div>
 
           {/*
             ⚠ CES DEUX LIENS ÉTAIENT AU-DESSUS DE LA CARTE, EN GROS BOUTONS.
@@ -314,11 +279,11 @@ export default function VitrinePage() {
           </p>
 
           <a
-            href="/souscrire"
+            href={LIEN_ESSAI}
             className="mt-10 inline-block rounded-full px-7 py-3.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
             style={{ background: INK }}
           >
-            Créer mon compte
+            Essayer sans compte
           </a>
         </section>
 
@@ -548,11 +513,11 @@ export default function VitrinePage() {
           </div>
 
           <a
-            href="/souscrire"
+            href={LIEN_ESSAI}
             className="mt-10 inline-block rounded-full px-7 py-3.5 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
             style={{ background: INK }}
           >
-            Créer mon compte et regarder
+            Essayer sans compte
           </a>
         </section>
 
@@ -584,11 +549,11 @@ export default function VitrinePage() {
               {DEUX_FORMES.enLigne.promesse}
             </p>
             <a
-              href="/souscrire"
+              href={LIEN_ESSAI}
               className="mt-6 inline-block rounded-full px-6 py-3 text-[15px] font-medium text-white transition-opacity hover:opacity-90"
               style={{ background: INK }}
             >
-              Créer mon compte
+              Essayer sans compte
             </a>
           </div>
 

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { BRICKS, OUTBOUND_TIERS, OUTBOUND_UNIT_HT, OUTBOUND_UNIT_CALLS, PACK_SETUP_HT, PACK_MONTHLY_HT } from "../lib/bricks";
 import { CAPACITES, PALIERS_LABELS, PRIX_PUBLICS } from "../lib/public-catalogue";
 import { VERTICALS } from "../lib/playbook";
+import { pageOuverteAuVisiteur } from "../lib/entitlements";
 
 /**
  * La vitrine est PUBLIQUE : hors mot de passe, indexable, lisible par un
@@ -928,41 +929,32 @@ test("vitrine — la carte d'essai est AVANT le premier séparateur de section",
   );
 });
 
-test("⚠ l'email saisi VOYAGE jusqu'au formulaire — sinon le champ est décoratif", () => {
+test("⚠⚠ la porte d'essai ne demande RIEN et mène à une page ouverte au visiteur", () => {
   /**
-   * Le défaut que ce test empêche : la vitrine demande l'adresse, puis envoie
-   * vers un formulaire VIDE. La personne la retape, et comprend toute seule
-   * qu'elle doit d'abord créer un compte. C'est exactement le moment où l'on
-   * abandonne — le champ n'aurait servi qu'à faire joli.
+   * 13/12/2026. La carte demandait un email, puis l'écran de connexion un mot
+   * de passe — alors que l'app s'ouvre sans compte depuis le 27/10. Mesuré en
+   * base : aucun compte créé depuis le 13/10. Chaque champ devant une porte
+   * déjà ouverte est une raison de partir.
    *
-   * On vérifie les DEUX bouts : la vitrine émet, l'écran de connexion lit.
+   * On vérifie la CONDITION, pas un libellé : la destination doit être une
+   * page que le VRAI contrôle d'accès ouvre à un visiteur sans compte.
    */
-  assert.match(vitrine, /encodeURIComponent\(email/, "l'adresse doit être encodée, pas concaténée");
-  assert.match(vitrine, /\/\?email=/, "…et passée à l'application");
+  const lien = vitrine.match(/const LIEN_ESSAI = "([^"]+)"/)?.[1];
+  assert.ok(lien, "la porte d'essai doit être UNE constante, pas une adresse recopiée à chaque bouton");
+  assert.ok(pageOuverteAuVisiteur(lien), `${lien} n'est pas ouvert à un visiteur : la porte renverrait vers /compte`);
+  assert.ok(pageOuverteAuVisiteur("/trouver"), "la deuxième porte (/trouver) doit aussi être ouverte au visiteur");
 
-  const gate = readFileSync(join(process.cwd(), "components/security/auth-gate.tsx"), "utf8");
-  assert.match(gate, /URLSearchParams\(window\.location\.search\)\.get\("email"\)/, "l'écran doit LIRE le paramètre");
-  assert.match(gate, /setMode\("up"\)/, "…et basculer en création de compte : qui arrive par là n'en a pas");
-  /**
-   * ⚠ Et il ne SOUMET rien. Un paramètre d'URL vient de l'extérieur : il
-   * pré-remplit un champ visible et corrigible, il ne déclenche aucune action.
-   */
-  const effet = gate.slice(gate.indexOf('get("email")'), gate.indexOf('fetch("/api/gate")'));
-  assert.doesNotMatch(effet, /submit\(\)|signUp\(/, "un lien forgé ne doit jamais déclencher une inscription");
+  const carte = vitrine.slice(vitrine.indexOf("Essayez-le maintenant"), vitrine.indexOf("<Rule />"));
+  assert.doesNotMatch(carte, /<input|<form/, "la carte d'essai a retrouvé un champ : c'est une marche devant une porte ouverte");
+
+  // Le bouton du bandeau — la seule action visible sur mobile — mène à l'essai.
+  const bandeau = vitrine.slice(vitrine.indexOf("<header"), vitrine.indexOf("</header>"));
+  const bouton = bandeau.match(/<a\s+href=\{([A-Z_]+)\}\s+className="rounded-full/);
+  assert.equal(bouton?.[1], "LIEN_ESSAI", "le bouton du bandeau doit être l'essai, pas un rendez-vous");
 });
 
-test("vitrine — la carte dit ce qu'elle fait de l'adresse, sous le champ", () => {
-  /**
-   * Elle n'enregistre rien : l'adresse sert à pré-remplir l'inscription, et
-   * c'est tout. Le dire SOUS le champ, pas dans une politique qu'il faut aller
-   * chercher — c'est la question qu'on se pose au moment exact où l'on tape.
-   *
-   * ⚠ Ce test garde aussi la promesse elle-même : le jour où quelqu'un branche
-   * une vraie collecte derrière ce champ, cette phrase devient un mensonge et
-   * il faudra la retirer — donc le voir.
-   */
-  assert.match(publique, /ne part nulle part|Aucune\s+liste/i, "ce qu'on fait de l'adresse doit être écrit");
-  assert.doesNotMatch(vitrine, /fetch\((["'`])\/api\//, "la carte d'essai ne doit appeler AUCUNE API : elle ne collecte pas");
+test("vitrine — la carte d'essai n'appelle aucune API : elle ne collecte rien", () => {
+  assert.doesNotMatch(vitrine, /fetch\((["'`])\/api\//, "la vitrine ne doit appeler AUCUNE API");
 });
 
 test("⚠ le bloc vidéo MÈNE quelque part — et sans trahir le clic", () => {
